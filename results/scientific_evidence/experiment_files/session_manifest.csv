@@ -1,0 +1,14 @@
+subject,session,native_rate_hz,target_rate_hz,target_dt_s,neural_channels,window_bins,window_seconds,target,input_transform,normalization,causal,n_train,n_val,n_test,n_train_trials,n_val_trials,n_test_trials
+monk_g,sub-monk-g_ses-session0,60.0,50.0,0.02,44,64,1.28,cursor_velocity_xy,sqrt_count,train_only_zscore,True,29466,6901,6213,200,43,44
+monk_g,sub-monk-g_ses-session1,60.0,50.0,0.02,35,64,1.28,cursor_velocity_xy,sqrt_count,train_only_zscore,True,17713,3558,3523,135,28,30
+monk_g,sub-monk-g_ses-session2,60.0,50.0,0.02,148,64,1.28,cursor_velocity_xy,sqrt_count,train_only_zscore,True,35093,7235,8333,368,79,80
+monk_g,sub-monk-g_ses-session3,60.0,50.0,0.02,53,64,1.28,cursor_velocity_xy,sqrt_count,train_only_zscore,True,35987,8147,7162,331,70,72
+monk_g,sub-monk-g_ses-session4,60.0,50.0,0.02,151,64,1.28,cursor_velocity_xy,sqrt_count,train_only_zscore,True,29651,5763,5846,240,51,53
+monk_g,sub-monk-g_ses-session5,60.0,50.0,0.02,42,64,1.28,cursor_velocity_xy,sqrt_count,train_only_zscore,True,23523,6209,4953,277,59,60
+monk_g,sub-monk-g_ses-session6,60.0,50.0,0.02,50,64,1.28,cursor_velocity_xy,sqrt_count,train_only_zscore,True,9792,1562,1929,107,23,24
+monk_g,sub-monk-g_ses-session7,60.0,50.0,0.02,48,64,1.28,cursor_velocity_xy,sqrt_count,train_only_zscore,True,12954,2770,2986,114,24,26
+monk_g,sub-monk-g_ses-session8,60.0,50.0,0.02,48,64,1.28,cursor_velocity_xy,sqrt_count,train_only_zscore,True,12841,2792,3131,97,20,22
+monk_j,sub-monk-j_ses-session0,200.0,50.0,0.02,20,64,1.28,cursor_velocity_xy,sqrt_count,train_only_zscore,True,16323,3056,2968,225,48,49
+monk_j,sub-monk-j_ses-session1,200.0,50.0,0.02,20,64,1.28,cursor_velocity_xy,sqrt_count,train_only_zscore,True,11474,2334,2121,116,25,26
+monk_j,sub-monk-j_ses-session2,200.0,50.0,0.02,20,64,1.28,cursor_velocity_xy,sqrt_count,train_only_zscore,True,9865,2101,1981,144,30,32
+monk_j,sub-monk-j_ses-session3,200.0,50.0,0.02,21,64,1.28,cursor_velocity_xy,sqrt_count,train_only_zscore,True,14067,2522,2368,125,26,28

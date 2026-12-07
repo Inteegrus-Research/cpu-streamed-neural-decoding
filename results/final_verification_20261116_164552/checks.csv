@@ -1,0 +1,39 @@
+check,status,detail
+Git root matches current repository,PASS,/home/keerthi_kumar/Research/Real-time Causal Intracortical Neural Decoder/realtime-neural-decoder
+Git status available,PASS,## No commits yet on main AM .gitignore AD PAPER_ARTIFACTS_README.md AD PHASE8_DEBUG_SUMMARY.md AM README.md AD codebase_snapshot.txt AD configs/project_defaults.json A  cpp/CMakeLists.txt A  cpp/include/neural_decoder.hpp A  cpp/phase8/CMakeLists.txt A  cpp/phase8/stream_server.cpp A  cpp/src/main.cpp A  create_paper_artifacts.py AD data/README.md A  deployment/deployment_manifest.json AD docs/command_registry.md AD docs/legacy_file_inventory.csv AD docs/migration_plan.md AD docs/reproduction.md A  experiments/README.md A  export/export_deploy.py A  notebooks/README.md A  notebooks/kaggle/01_phase2_dandi_000404_data_pipeline.ipynb A  notebooks/kaggle/02_phase3_4_continuous_decoder_benchmark.ipynb A  notebooks/kaggle/03_phase5_ablation_and_robustness_experiments.ipynb AD paper/figures/figure_00_architecture.pdf AD paper/figures/figure_02_model_performance.pdf AD paper/figures/figure_02_m
+Python package numpy,PASS,numpy: 2.4.6
+Python package pandas,PASS,pandas: 3.0.6
+Python package scipy,WARN,scipy: NOT AVAILABLE (ModuleNotFoundError: No module named 'scipy')
+Python package sklearn,WARN,sklearn: NOT AVAILABLE (ModuleNotFoundError: No module named 'sklearn')
+Python package torch,PASS,torch: 2.14.1+cpu
+Python package onnx,PASS,onnx: 1.23.1
+Python package onnxruntime,PASS,onnxruntime: 1.30.0
+Python package pynwb,WARN,pynwb: NOT AVAILABLE (ModuleNotFoundError: No module named 'pynwb')
+Python package h5py,WARN,h5py: NOT AVAILABLE (ModuleNotFoundError: No module named 'h5py')
+pip dependency consistency,PASS,No broken requirements found.
+Python AST syntax,PASS,11 files checked; no syntax errors
+Notebook JSON validity,PASS,3 notebooks checked; valid
+JSON validity,PASS,145 JSON files checked; valid
+CSV inventory generated,PASS,160 CSV files; see csv_inventory.txt
+LaTeX referenced assets,FAIL,"16 references; missing=['paper_artifacts/tables/table_01_dataset_sessions.tex', 'figure_00_architecture.pdf', 'figure_02_model_performance.pdf', 'figure_03_session_model_heatmap.pdf', 'paper_artifacts/tables/table_02_decoder_performance.tex', 'figure_05_axis_specific_performance.pdf', 'paper_artifacts/tables/table_03_axis_metrics.tex', 'figure_04_accuracy_complexity_tradeoff.pdf', 'paper_artifacts/tables/table_04_complexity_tradeoff.tex', 'figure_06_temporal_context_ablation.pdf', 'paper_artifacts/tables/table_05_temporal_context.tex', 'figure_07_channel_reduction.pdf', 'paper_artifacts/tables/table_06_channel_reduction.tex', 'figure_08_deployment_latency.pdf', 'paper_artifacts/tables/table_07_cpu_runtime.tex', 'paper_artifacts/tables/table_08_streaming_validation.tex']"
+Paper figures present,PASS,23 files
+Paper tables present,PASS,10 files
+Common manuscript placeholders,WARN,1 hits; inspect manuscript_placeholder_hits.txt
+Deployment manifest JSON,PASS,parsed
+Artifact deployment/model/tcn_v1.onnx,PASS,365596 bytes
+Artifact deployment/model/tcn_v1.pt,PASS,311593 bytes
+Artifact deployment/golden/stream_windows_counts.npy,PASS,12730496 bytes
+Artifact deployment/golden/stream_reference_prediction.npy,PASS,19072 bytes
+Artifact deployment/stats/neural_mu.bin,PASS,84 bytes
+Artifact deployment/stats/neural_sigma.bin,PASS,84 bytes
+Artifact deployment/stats/velocity_mu.bin,PASS,8 bytes
+Artifact deployment/stats/velocity_sigma.bin,PASS,8 bytes
+ONNX Runtime session creation,PASS,"providers=['CPUExecutionProvider']; inputs=[('input', [1, 64, 21], 'tensor(float)')]; outputs=[('velocity', [1, 2], 'tensor(float)')]"
+ONNX vs stored golden prediction,WARN,"Inference was attempted, but stored reference equivalence was not established. Inspect onnx_golden_test.txt; do not claim equivalence."
+C++ stream server executable,PASS,147456 bytes
+C++ dynamic library resolution,PASS,linux-vdso.so.1 (0x00007f8473f66000) 	libonnxruntime.so.1 => /usr/lib/libonnxruntime.so.1 (0x00007f8472600000) 	libstdc++.so.6 => /usr/lib/libstdc++.so.6 (0x00007f8472200000) 	libm.so.6 => /usr/lib/libm.so.6 (0x00007f84720c9000) 	libgcc_s.so.1 => /usr/lib/libgcc_s.so.1 (0x00007f8473ed4000) 	libc.so.6 => /usr/lib/libc.so.6 (0x00007f8471e00000) 	libprotobuf-lite.so.36.1.0 => /usr/lib/libprotobuf-lite.so.36.1.0 (0x00007f8472501000) 	libcpuinfo.so => /usr/lib/libcpuinfo.so (0x00007f8473ec4000) 	/lib64/ld-linux-x86-64.so.2 => /usr/lib64/ld-linux-x86-64.so.2 (0x00007f8473f68000) 	libutf8_validity.so.36.1.0 => /usr/lib/libutf8_validity.so.36.1.0 (0x00007f8473ebf000) 	libabsl_log_internal_check_op.so.2608.0.0 => /usr/lib/libabsl_log_internal_check_op.so.2608.0.0 (0x00007f8473eb6000) 	libabsl_log_i
+C++ CMake rebuild,FAIL,"source directory ""/home/keerthi_kumar/Research/Real-time Causal Intracortical Neural Decoder/realtime-neural-decoder/cpp/build_phase8/<LOCAL_HOME>/Research/Real-time Causal Intracortical Neural Decoder/realtime-neural-decoder/cpp/phase8"" does not exist. Specify --help for usage, or press the help button on the CMake GUI. FAILED: [code=1] build.ninja <LOCAL_HOME>/Research/Real-time Causal Intracortical Neural Decoder/realtime-neural-decoder/cpp/build_phase8/cmake_install.cmake  /usr/bin/cmake --regenerate-during-build -S""<LOCAL_HOME>/Research/Real-time Causal Intracortical Neural Decoder/realtime-neural-decoder/cpp/phase8"" -B""<LOCAL_HOME>/Research/Real-time Causal Intracortical Neural Decoder/realtime-neural-decoder/cpp/build_phase8"" ninja: error: rebuilding 'build.ninja': subcommand failed"
+Raw NWB dataset location,PASS,/home/keerthi_kumar/Research/Real-time Causal Intracortical Neural Decoder/phase-2-datapipeline-outputs/neural_decoder/raw/000404; files=13
+NWB metadata extraction,WARN,pynwb not installed. Install with: python -m pip install pynwb
+Training/config evidence index,PASS,774 matching lines indexed; inspect training_preprocessing_config_hits.txt
+Phase 8 artifacts present,PASS,11 files inventoried with SHA-256

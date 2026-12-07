@@ -1,0 +1,21 @@
+\begin{table}[H]
+\caption{Session-level robustness under channel reduction.}
+\label{tab:channel_reduction}
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrr}
+\toprule
+Channels retained (\%) & Mean channels used & Sessions & Mean R2 & 95\% CI \\
+\midrule
+100 & 53.8 $\pm$ 44.2 & 13 & 0.486 & [0.272, 0.700] \\
+50 & 27.1 $\pm$ 22.2 & 13 & 0.333 & [0.195, 0.471] \\
+25 & 13.5 $\pm$ 11.1 & 13 & 0.209 & [0.113, 0.305] \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{1.5mm}
+\begin{minipage}{0.96\textwidth}\footnotesize For reduced-channel settings, random subset seeds are averaged within each session before across-session confidence intervals; this is not cross-session transfer evaluation.\end{minipage}
+\end{table}

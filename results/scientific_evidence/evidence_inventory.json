@@ -1,0 +1,13 @@
+{
+  "python_packages": {
+    "numpy": "2.4.6",
+    "pandas": "3.0.6",
+    "torch": "2.14.1+cpu",
+    "onnx": "1.23.1",
+    "onnxruntime": "1.30.0"
+  },
+  "nwb_files_found": 13,
+  "nwb_metadata_rows": 143,
+  "implementation_files_with_hits": 11,
+  "experiment_files_collected": 49
+}

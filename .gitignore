@@ -1,0 +1,111 @@
+# Python runtime
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Jupyter / notebooks
+.ipynb_checkpoints/
+
+# Build artifacts
+build/
+cpp/build_phase8/
+*.so
+*.dylib
+*.dll
+*.a
+
+# Local outputs that may be regenerated
+results/system_benchmarks/*
+!results/system_benchmarks/.gitkeep
+results/phase5/
+results/phase8/
+
+# Editor / OS
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Large generated research artifacts kept outside version control
+*.npy
+*.npz
+*.bin
+*.onnx
+*.pt
+*.log
+
+# Keep explicit model and deployment fixtures tracked if they are intended to be versioned
+# If these are intentionally generated or too large, replace with a repo-specific allowlist.
+# deployment/model/*.onnx
+# deployment/model/*.pt
+# deployment/golden/*.npy
+# deployment/stats/*.bin
+
+# Local environment config
+.env
+.env.*
+
+# BEGIN NRD LOCAL/GENERATED RULES
+# Local environments and secrets
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+
+# Local-only research data and generated datasets
+/research_data/
+/data/raw/
+/data/processed/
+*.nwb
+*.zarr/
+*.edf
+*.bdf
+*.fif
+*.h5
+*.hdf5
+
+# Generated build products
+/build/
+/cpp/build/
+/cpp/build_phase8/
+**/CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+*.o
+*.a
+*.so
+
+# Logs, temporary backups, and archive bundles
+*.log
+*.jou
+*.bak
+*.pre_repair_*.bak
+*.zip
+.DS_Store
+# END NRD LOCAL/GENERATED RULES
+
+# Final public repository exclusions
+/research_data/
+/data/raw/
+/data/processed/
+**/.ipynb_checkpoints/
+**/__pycache__/
+**/*.pyc
+**/CMakeFiles/
+**/CMakeCache.txt
+**/cmake_install.cmake
+**/build.ninja
+**/Makefile
+/.venv/
+/venv/
+.env
+.env.*

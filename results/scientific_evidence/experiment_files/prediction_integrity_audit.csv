@@ -1,0 +1,118 @@
+subject,session,model,prediction_exact_match,prediction_max_abs_diff,prediction_mean_abs_diff
+monk_g,sub-monk-g_ses-session7,GRU,False,6.975622653961182,0.5471829175949097
+monk_g,sub-monk-g_ses-session7,Ridge,False,6.4766716957092285,0.5974096059799194
+monk_g,sub-monk-g_ses-session7,LSTM,False,7.111535549163818,0.5519894361495972
+monk_g,sub-monk-g_ses-session7,MLP,False,7.153645992279053,0.5236760377883911
+monk_g,sub-monk-g_ses-session7,Causal Transformer,False,6.935749053955078,0.5555374026298523
+monk_g,sub-monk-g_ses-session7,TCN-Small,False,6.80771017074585,0.5571671724319458
+monk_g,sub-monk-g_ses-session7,Mean Velocity,False,7.990338325500488,0.4057343304157257
+monk_g,sub-monk-g_ses-session7,TCN-V1,False,6.511838436126709,0.5472951531410217
+monk_g,sub-monk-g_ses-session7,TCN-Attention,False,6.843118190765381,0.5638319253921509
+monk_g,sub-monk-g_ses-session2,GRU,False,4.775270462036133,0.5372544527053833
+monk_g,sub-monk-g_ses-session2,Ridge,False,4.483600616455078,0.5525214076042175
+monk_g,sub-monk-g_ses-session2,LSTM,False,5.00081729888916,0.5425130724906921
+monk_g,sub-monk-g_ses-session2,MLP,False,5.149435997009277,0.5256453156471252
+monk_g,sub-monk-g_ses-session2,Causal Transformer,False,4.365102767944336,0.535709023475647
+monk_g,sub-monk-g_ses-session2,TCN-Small,False,4.639871120452881,0.5378742218017578
+monk_g,sub-monk-g_ses-session2,Mean Velocity,False,6.1576128005981445,0.4908377528190613
+monk_g,sub-monk-g_ses-session2,TCN-V1,False,5.187264919281006,0.428761750459671
+monk_g,sub-monk-g_ses-session2,TCN-Attention,False,4.631526470184326,0.5327486395835876
+monk_g,sub-monk-g_ses-session4,GRU,False,7.772330284118652,0.5329885482788086
+monk_g,sub-monk-g_ses-session4,Ridge,False,8.056215286254883,0.5741961002349854
+monk_g,sub-monk-g_ses-session4,LSTM,False,7.781543731689453,0.5362534523010254
+monk_g,sub-monk-g_ses-session4,MLP,False,7.49174165725708,0.5165387392044067
+monk_g,sub-monk-g_ses-session4,Causal Transformer,False,7.660938739776611,0.5341944098472595
+monk_g,sub-monk-g_ses-session4,TCN-Small,False,7.31931209564209,0.529630720615387
+monk_g,sub-monk-g_ses-session4,Mean Velocity,False,9.469415664672852,0.4274168610572815
+monk_g,sub-monk-g_ses-session4,TCN-V1,False,7.992473602294922,0.5281858444213867
+monk_g,sub-monk-g_ses-session4,TCN-Attention,False,7.828110694885254,0.5337625741958618
+monk_g,sub-monk-g_ses-session3,GRU,False,7.023050308227539,0.5821565389633179
+monk_g,sub-monk-g_ses-session3,Ridge,False,6.997206211090088,0.5842383503913879
+monk_g,sub-monk-g_ses-session3,LSTM,False,7.3335676193237305,0.5667676329612732
+monk_g,sub-monk-g_ses-session3,MLP,False,7.350525856018066,0.5725994110107422
+monk_g,sub-monk-g_ses-session3,Causal Transformer,False,7.048922061920166,0.5717243552207947
+monk_g,sub-monk-g_ses-session3,TCN-Small,False,7.147737503051758,0.5717029571533203
+monk_g,sub-monk-g_ses-session3,Mean Velocity,False,8.406469345092773,0.4352627694606781
+monk_g,sub-monk-g_ses-session3,TCN-V1,False,6.88541316986084,0.5828797221183777
+monk_g,sub-monk-g_ses-session3,TCN-Attention,False,6.882007598876953,0.5864750742912292
+monk_g,sub-monk-g_ses-session6,GRU,False,5.525378704071045,0.5491243600845337
+monk_g,sub-monk-g_ses-session6,Ridge,False,5.639830589294434,0.5829306244850159
+monk_g,sub-monk-g_ses-session6,LSTM,False,5.422989845275879,0.5578280687332153
+monk_g,sub-monk-g_ses-session6,MLP,False,6.133183002471924,0.5410717725753784
+monk_g,sub-monk-g_ses-session6,Causal Transformer,False,5.640432357788086,0.5378342270851135
+monk_g,sub-monk-g_ses-session6,TCN-Small,False,4.900216579437256,0.5550711154937744
+monk_g,sub-monk-g_ses-session6,Mean Velocity,False,6.581480979919434,0.4765075743198395
+monk_g,sub-monk-g_ses-session6,TCN-V1,False,5.6641845703125,0.5355402827262878
+monk_g,sub-monk-g_ses-session6,TCN-Attention,False,5.61759614944458,0.5500872135162354
+monk_g,sub-monk-g_ses-session1,GRU,False,7.314348220825195,0.4931640625
+monk_g,sub-monk-g_ses-session1,Ridge,False,7.439394474029541,0.5145316123962402
+monk_g,sub-monk-g_ses-session1,LSTM,False,7.467477798461914,0.5017522573471069
+monk_g,sub-monk-g_ses-session1,MLP,False,7.79496431350708,0.4818713665008545
+monk_g,sub-monk-g_ses-session1,Causal Transformer,False,7.042255878448486,0.5001458525657654
+monk_g,sub-monk-g_ses-session1,TCN-Small,False,7.152172565460205,0.5010101795196533
+monk_g,sub-monk-g_ses-session1,Mean Velocity,False,8.850902557373047,0.44781988859176636
+monk_g,sub-monk-g_ses-session1,TCN-V1,False,6.973503112792969,0.49954429268836975
+monk_g,sub-monk-g_ses-session1,TCN-Attention,False,7.26430082321167,0.5098639726638794
+monk_g,sub-monk-g_ses-session8,GRU,False,6.3955607414245605,0.5605806112289429
+monk_g,sub-monk-g_ses-session8,Ridge,False,6.303771018981934,0.5939396619796753
+monk_g,sub-monk-g_ses-session8,LSTM,False,6.229126930236816,0.5579257607460022
+monk_g,sub-monk-g_ses-session8,MLP,False,6.67129373550415,0.57429039478302
+monk_g,sub-monk-g_ses-session8,Causal Transformer,False,5.906347751617432,0.5998738408088684
+monk_g,sub-monk-g_ses-session8,TCN-Small,False,6.218657493591309,0.5520935654640198
+monk_g,sub-monk-g_ses-session8,Mean Velocity,False,7.409741401672363,0.4238836467266083
+monk_g,sub-monk-g_ses-session8,TCN-V1,False,6.372797012329102,0.5487028956413269
+monk_g,sub-monk-g_ses-session8,TCN-Attention,False,6.250727653503418,0.5553967356681824
+monk_g,sub-monk-g_ses-session0,GRU,False,6.89727258682251,0.5647334456443787
+monk_g,sub-monk-g_ses-session0,Ridge,False,7.1740007400512695,0.5740081071853638
+monk_g,sub-monk-g_ses-session0,LSTM,False,7.0835347175598145,0.5645259618759155
+monk_g,sub-monk-g_ses-session0,MLP,False,8.212902069091797,0.5340749025344849
+monk_g,sub-monk-g_ses-session0,Causal Transformer,False,6.7916412353515625,0.5683887004852295
+monk_g,sub-monk-g_ses-session0,TCN-Small,False,6.637337684631348,0.5075640082359314
+monk_g,sub-monk-g_ses-session0,Mean Velocity,False,8.769354820251465,0.48889490962028503
+monk_g,sub-monk-g_ses-session0,TCN-V1,False,8.312029838562012,0.43621617555618286
+monk_g,sub-monk-g_ses-session0,TCN-Attention,False,5.655922889709473,0.46523308753967285
+monk_g,sub-monk-g_ses-session5,GRU,False,5.654096603393555,0.5289389491081238
+monk_g,sub-monk-g_ses-session5,Ridge,False,5.841922283172607,0.5507429838180542
+monk_g,sub-monk-g_ses-session5,LSTM,False,5.578057289123535,0.5263221263885498
+monk_g,sub-monk-g_ses-session5,MLP,False,5.598233222961426,0.5263109803199768
+monk_g,sub-monk-g_ses-session5,Causal Transformer,False,5.6319260597229,0.5085482597351074
+monk_g,sub-monk-g_ses-session5,TCN-Small,False,5.3707990646362305,0.5287255048751831
+monk_g,sub-monk-g_ses-session5,Mean Velocity,False,6.54559326171875,0.39037251472473145
+monk_g,sub-monk-g_ses-session5,TCN-V1,False,5.464427947998047,0.5227488875389099
+monk_g,sub-monk-g_ses-session5,TCN-Attention,False,5.466232776641846,0.5445043444633484
+monk_j,sub-monk-j_ses-session1,GRU,False,0.6669833660125732,0.08585746586322784
+monk_j,sub-monk-j_ses-session1,Ridge,False,0.8465046882629395,0.17358620464801788
+monk_j,sub-monk-j_ses-session1,LSTM,False,0.9815769195556641,0.09322160482406616
+monk_j,sub-monk-j_ses-session1,MLP,False,0.5516684055328369,0.09069069474935532
+monk_j,sub-monk-j_ses-session1,Causal Transformer,False,0.6496038436889648,0.07228074967861176
+monk_j,sub-monk-j_ses-session1,TCN-Small,False,1.1330561637878418,0.23381203413009644
+monk_j,sub-monk-j_ses-session1,Mean Velocity,False,2.907386302947998,0.7890046238899231
+monk_j,sub-monk-j_ses-session1,TCN-V1,False,0.5079357624053955,0.08331786841154099
+monk_j,sub-monk-j_ses-session1,TCN-Attention,False,0.5644607543945312,0.07305935770273209
+monk_j,sub-monk-j_ses-session0,GRU,False,1.161694049835205,0.07703346759080887
+monk_j,sub-monk-j_ses-session0,Ridge,False,0.9561650156974792,0.17434026300907135
+monk_j,sub-monk-j_ses-session0,LSTM,False,1.21467924118042,0.07874222844839096
+monk_j,sub-monk-j_ses-session0,MLP,False,0.49895691871643066,0.08121496438980103
+monk_j,sub-monk-j_ses-session0,Causal Transformer,False,0.9281530380249023,0.06790250539779663
+monk_j,sub-monk-j_ses-session0,TCN-Small,False,1.054042100906372,0.2302720993757248
+monk_j,sub-monk-j_ses-session0,Mean Velocity,False,3.7558865547180176,0.6944615244865417
+monk_j,sub-monk-j_ses-session0,TCN-V1,False,0.5042429566383362,0.07901192456483841
+monk_j,sub-monk-j_ses-session0,TCN-Attention,False,0.7801785469055176,0.07421118021011353
+monk_j,sub-monk-j_ses-session3,GRU,False,0.8243992328643799,0.0714103952050209
+monk_j,sub-monk-j_ses-session3,Ridge,False,1.1273397207260132,0.24009080231189728
+monk_j,sub-monk-j_ses-session3,LSTM,False,0.7840440273284912,0.08326441794633865
+monk_j,sub-monk-j_ses-session3,MLP,False,0.6405243277549744,0.07382312417030334
+monk_j,sub-monk-j_ses-session3,Causal Transformer,False,0.8629774451255798,0.06390182673931122
+monk_j,sub-monk-j_ses-session3,TCN-Small,False,1.3512201309204102,0.3084052801132202
+monk_j,sub-monk-j_ses-session3,Mean Velocity,False,4.054812431335449,0.7434921264648438
+monk_j,sub-monk-j_ses-session3,TCN-V1,False,0.733711838722229,0.08953644335269928
+monk_j,sub-monk-j_ses-session3,TCN-Attention,False,0.5365320444107056,0.06154285743832588
+monk_j,sub-monk-j_ses-session2,GRU,False,0.7729330062866211,0.09270083159208298
+monk_j,sub-monk-j_ses-session2,Ridge,False,0.8862080574035645,0.18391545116901398
+monk_j,sub-monk-j_ses-session2,LSTM,False,0.8698581457138062,0.10251698642969131
+monk_j,sub-monk-j_ses-session2,MLP,False,0.5501695275306702,0.09156094491481781
+monk_j,sub-monk-j_ses-session2,Causal Transformer,False,0.46725910902023315,0.08338946104049683
+monk_j,sub-monk-j_ses-session2,TCN-Small,False,1.275820255279541,0.23001661896705627
+monk_j,sub-monk-j_ses-session2,Mean Velocity,False,3.436319589614868,0.8018016815185547
+monk_j,sub-monk-j_ses-session2,TCN-V1,False,0.4830477237701416,0.09380633383989334
+monk_j,sub-monk-j_ses-session2,TCN-Attention,False,0.5320140719413757,0.07872253656387329

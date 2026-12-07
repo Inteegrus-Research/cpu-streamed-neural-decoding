@@ -1,0 +1,144 @@
+comments,conversion,data_shape,description,file,name,object_id,object_type,offset,rate,starting_time,timestamps_shape,unit
+,,"(287,)","Stop time of epoch, in seconds",sub-monk-g_ses-session0.nwb,stop_time,0c53ac50-a397-4f8a-a746-77c29a237ac8,VectorData,,,,,
+,,"(287,)","Start time of epoch, in seconds",sub-monk-g_ses-session0.nwb,start_time,4f6039ae-ed76-443c-bfa4-5a9ade4b6421,VectorData,,,,,
+,,"(287,)",,sub-monk-g_ses-session0.nwb,id,17110c2e-5a90-490d-a0aa-bc2e3c2c7891,ElementIdentifiers,,,,,
+no comments,1.0,"(137749,)","binary variable where ""1"" indicates bins which BMI was updated (10 hz, task runs at 60 hz)",sub-monk-g_ses-session0.nwb,update_bmi,59acbfd5-2f18-4eeb-bb6d-7015d00110c6,TimeSeries,0.0,60.0,0.0,,binary indicator
+no comments,1.0,"(137749,)",task entry number for trials (corresponds to task ID in bmi3d db.sql file,sub-monk-g_ses-session0.nwb,te_num,e235c4e9-c9da-4393-bf6f-c029a9a67abb,TimeSeries,0.0,60.0,0.0,,int
+no comments,1.0,"(137749, 5)","target state (2d-pos, 2d-vel, offset) -- location of target",sub-monk-g_ses-session0.nwb,target_state,13d30d53-37dc-4cbb-912b-57069a421331,TimeSeries,0.0,60.0,0.0,,cm
+no comments,1.0,"(137749, 44)",binned spike counts used for BMI control,sub-monk-g_ses-session0.nwb,spike_counts,1a0938ec-fed7-4e7d-bf55-5334c342b6d0,TimeSeries,0.0,60.0,0.0,,cnt
+no comments,1.0,"(137749, 2)","position of obstacle (center of square, is (0,0) if no obstacle)",sub-monk-g_ses-session0.nwb,obstacle_position,3e733b32-c54a-4996-9279-6ad7ab8e078a,TimeSeries,0.0,60.0,0.0,,cm
+no comments,1.0,"(137749,)","description of obstacle shape (square, and side length of square in cm, is ""na"" if no obstacle",sub-monk-g_ses-session0.nwb,obs_details,ed69a52e-4f94-498d-9a5e-bb9ec7b9d6fa,TimeSeries,0.0,60.0,0.0,,text
+no comments,1.0,"(137749, 5)","decoder state (2d-pos, 2d-vel, offset)",sub-monk-g_ses-session0.nwb,decoder_state,cc5ba933-6b27-45a1-b704-013409c75303,TimeSeries,0.0,60.0,0.0,,"cm, cm/sec"
+no comments,1.0,"(137749, 2)","2D cursor position (x, y) ",sub-monk-g_ses-session0.nwb,cursor,d10a1c9c-4beb-4199-8f96-270384ac317b,TimeSeries,0.0,60.0,0.0,,cm
+,,"(193,)","Stop time of epoch, in seconds",sub-monk-g_ses-session1.nwb,stop_time,a6cff292-e3cb-42fb-b66f-cbf9f9636d50,VectorData,,,,,
+,,"(193,)","Start time of epoch, in seconds",sub-monk-g_ses-session1.nwb,start_time,94bf316b-b6d5-47e5-9a15-0c0ec2edfa69,VectorData,,,,,
+,,"(193,)",,sub-monk-g_ses-session1.nwb,id,1019f30c-8028-497f-8261-859e93b906b6,ElementIdentifiers,,,,,
+no comments,1.0,"(98575,)","binary variable where ""1"" indicates bins which BMI was updated (10 hz, task runs at 60 hz)",sub-monk-g_ses-session1.nwb,update_bmi,409e6a61-3ec0-430b-b3c0-ee1037f27f32,TimeSeries,0.0,60.0,0.0,,binary indicator
+no comments,1.0,"(98575,)",task entry number for trials (corresponds to task ID in bmi3d db.sql file,sub-monk-g_ses-session1.nwb,te_num,0495a3e6-4aa9-40d1-8c02-802d97a7bd53,TimeSeries,0.0,60.0,0.0,,int
+no comments,1.0,"(98575, 5)","target state (2d-pos, 2d-vel, offset) -- location of target",sub-monk-g_ses-session1.nwb,target_state,0c8f880e-e67e-49cc-bfbf-dad5a2b8039a,TimeSeries,0.0,60.0,0.0,,cm
+no comments,1.0,"(98575, 35)",binned spike counts used for BMI control,sub-monk-g_ses-session1.nwb,spike_counts,71e51375-ca7c-4666-8232-d2d5440478c3,TimeSeries,0.0,60.0,0.0,,cnt
+no comments,1.0,"(98575, 2)","position of obstacle (center of square, is (0,0) if no obstacle)",sub-monk-g_ses-session1.nwb,obstacle_position,a408a273-e65d-4733-980f-a913ff8aa3f4,TimeSeries,0.0,60.0,0.0,,cm
+no comments,1.0,"(98575,)","description of obstacle shape (square, and side length of square in cm, is ""na"" if no obstacle",sub-monk-g_ses-session1.nwb,obs_details,b8fa2ed7-9ee6-4967-8ad0-96489c9a8397,TimeSeries,0.0,60.0,0.0,,text
+no comments,1.0,"(98575, 5)","decoder state (2d-pos, 2d-vel, offset)",sub-monk-g_ses-session1.nwb,decoder_state,fabb0f88-26e9-4106-83cf-3a542f159831,TimeSeries,0.0,60.0,0.0,,"cm, cm/sec"
+no comments,1.0,"(98575, 2)","2D cursor position (x, y) ",sub-monk-g_ses-session1.nwb,cursor,cfcccc5f-4a64-441e-922c-2f4c40b5f65e,TimeSeries,0.0,60.0,0.0,,cm
+,,"(527,)","Stop time of epoch, in seconds",sub-monk-g_ses-session2.nwb,stop_time,978ad57e-cd13-4ad6-920c-ff1829fad496,VectorData,,,,,
+,,"(527,)","Start time of epoch, in seconds",sub-monk-g_ses-session2.nwb,start_time,bb1e656e-0524-4e9f-90dd-0d8ed901aff0,VectorData,,,,,
+,,"(527,)",,sub-monk-g_ses-session2.nwb,id,666ab483-1265-40e2-8c0f-9732e07e1e4e,ElementIdentifiers,,,,,
+no comments,1.0,"(237585,)","binary variable where ""1"" indicates bins which BMI was updated (10 hz, task runs at 60 hz)",sub-monk-g_ses-session2.nwb,update_bmi,5ef2416b-3694-4ee2-bc27-0af6ee9bf425,TimeSeries,0.0,60.0,0.0,,binary indicator
+no comments,1.0,"(237585,)",task entry number for trials (corresponds to task ID in bmi3d db.sql file,sub-monk-g_ses-session2.nwb,te_num,d8935bde-922d-43f6-b058-245c7ddfca44,TimeSeries,0.0,60.0,0.0,,int
+no comments,1.0,"(237585, 5)","target state (2d-pos, 2d-vel, offset) -- location of target",sub-monk-g_ses-session2.nwb,target_state,f7f241ed-89dc-414b-ad3d-027da9e18174,TimeSeries,0.0,60.0,0.0,,cm
+no comments,1.0,"(237585, 148)",binned spike counts used for BMI control,sub-monk-g_ses-session2.nwb,spike_counts,d00a765d-8c00-4676-be9a-49b39ffd5cd7,TimeSeries,0.0,60.0,0.0,,cnt
+no comments,1.0,"(237585, 2)","position of obstacle (center of square, is (0,0) if no obstacle)",sub-monk-g_ses-session2.nwb,obstacle_position,630608ae-e799-4e56-b813-35a78aa91663,TimeSeries,0.0,60.0,0.0,,cm
+no comments,1.0,"(237585,)","description of obstacle shape (square, and side length of square in cm, is ""na"" if no obstacle",sub-monk-g_ses-session2.nwb,obs_details,d6892d5e-1660-4283-a951-4b4a4ba2d0b0,TimeSeries,0.0,60.0,0.0,,text
+no comments,1.0,"(237585, 5)","decoder state (2d-pos, 2d-vel, offset)",sub-monk-g_ses-session2.nwb,decoder_state,3fd55bf0-baab-4536-a300-7580292e3328,TimeSeries,0.0,60.0,0.0,,"cm, cm/sec"
+no comments,1.0,"(237585, 2)","2D cursor position (x, y) ",sub-monk-g_ses-session2.nwb,cursor,5826d348-7fe5-460c-ab97-c4bd6f7fbe1f,TimeSeries,0.0,60.0,0.0,,cm
+,,"(474,)","Stop time of epoch, in seconds",sub-monk-g_ses-session3.nwb,stop_time,6dea2e89-5c42-487c-856d-6102d5e249c9,VectorData,,,,,
+,,"(474,)","Start time of epoch, in seconds",sub-monk-g_ses-session3.nwb,start_time,11fdd30e-7145-4733-beeb-19c08304db8a,VectorData,,,,,
+,,"(474,)",,sub-monk-g_ses-session3.nwb,id,755d2aca-9c35-41bc-8610-c5e8ecf91374,ElementIdentifiers,,,,,
+no comments,1.0,"(201709,)","binary variable where ""1"" indicates bins which BMI was updated (10 hz, task runs at 60 hz)",sub-monk-g_ses-session3.nwb,update_bmi,3a4e167f-1e31-481b-808b-0692c14d266b,TimeSeries,0.0,60.0,0.0,,binary indicator
+no comments,1.0,"(201709,)",task entry number for trials (corresponds to task ID in bmi3d db.sql file,sub-monk-g_ses-session3.nwb,te_num,fc30d8cc-6a0b-42f0-972d-83c27314ff55,TimeSeries,0.0,60.0,0.0,,int
+no comments,1.0,"(201709, 5)","target state (2d-pos, 2d-vel, offset) -- location of target",sub-monk-g_ses-session3.nwb,target_state,0b21eac6-c0d2-4942-b600-5c707f5e7547,TimeSeries,0.0,60.0,0.0,,cm
+no comments,1.0,"(201709, 53)",binned spike counts used for BMI control,sub-monk-g_ses-session3.nwb,spike_counts,0f7a3e48-aec6-44f5-8d5c-ab649b2c0226,TimeSeries,0.0,60.0,0.0,,cnt
+no comments,1.0,"(201709, 2)","position of obstacle (center of square, is (0,0) if no obstacle)",sub-monk-g_ses-session3.nwb,obstacle_position,19e9ad02-da2c-4a8a-bd94-878ae353ef99,TimeSeries,0.0,60.0,0.0,,cm
+no comments,1.0,"(201709,)","description of obstacle shape (square, and side length of square in cm, is ""na"" if no obstacle",sub-monk-g_ses-session3.nwb,obs_details,dc4eacf0-f376-4580-a8fb-d96f77984632,TimeSeries,0.0,60.0,0.0,,text
+no comments,1.0,"(201709, 5)","decoder state (2d-pos, 2d-vel, offset)",sub-monk-g_ses-session3.nwb,decoder_state,de7d609a-71b4-4540-9003-d64926e60d68,TimeSeries,0.0,60.0,0.0,,"cm, cm/sec"
+no comments,1.0,"(201709, 2)","2D cursor position (x, y) ",sub-monk-g_ses-session3.nwb,cursor,8a853fd8-470d-4d53-bb59-26660257d282,TimeSeries,0.0,60.0,0.0,,cm
+,,"(344,)","Stop time of epoch, in seconds",sub-monk-g_ses-session4.nwb,stop_time,7afb245f-0029-4dc3-9449-656fad3b7b2f,VectorData,,,,,
+,,"(344,)","Start time of epoch, in seconds",sub-monk-g_ses-session4.nwb,start_time,7ca6f228-06b4-49bb-a12e-00581102a2bf,VectorData,,,,,
+,,"(344,)",,sub-monk-g_ses-session4.nwb,id,eee201f7-757d-4ad1-a4c9-1f85b7ef275b,ElementIdentifiers,,,,,
+no comments,1.0,"(141347,)","binary variable where ""1"" indicates bins which BMI was updated (10 hz, task runs at 60 hz)",sub-monk-g_ses-session4.nwb,update_bmi,bc567741-ef3a-4cf4-b252-c8234e5f1d8a,TimeSeries,0.0,60.0,0.0,,binary indicator
+no comments,1.0,"(141347,)",task entry number for trials (corresponds to task ID in bmi3d db.sql file,sub-monk-g_ses-session4.nwb,te_num,16773dfd-811c-4f64-a5da-c7e7b15d481f,TimeSeries,0.0,60.0,0.0,,int
+no comments,1.0,"(141347, 5)","target state (2d-pos, 2d-vel, offset) -- location of target",sub-monk-g_ses-session4.nwb,target_state,324af2d7-88fa-4bde-b02a-cf69f99eb1fb,TimeSeries,0.0,60.0,0.0,,cm
+no comments,1.0,"(141347, 151)",binned spike counts used for BMI control,sub-monk-g_ses-session4.nwb,spike_counts,221cb8d4-7d20-4471-a8d4-78aa454394c3,TimeSeries,0.0,60.0,0.0,,cnt
+no comments,1.0,"(141347, 2)","position of obstacle (center of square, is (0,0) if no obstacle)",sub-monk-g_ses-session4.nwb,obstacle_position,cb0ca72b-720d-4fa2-b01d-090329c20ffd,TimeSeries,0.0,60.0,0.0,,cm
+no comments,1.0,"(141347,)","description of obstacle shape (square, and side length of square in cm, is ""na"" if no obstacle",sub-monk-g_ses-session4.nwb,obs_details,17ce7862-b5b3-4219-ab50-82b466f14273,TimeSeries,0.0,60.0,0.0,,text
+no comments,1.0,"(141347, 5)","decoder state (2d-pos, 2d-vel, offset)",sub-monk-g_ses-session4.nwb,decoder_state,e81275b6-b9c6-4da4-94ec-2778d37979db,TimeSeries,0.0,60.0,0.0,,"cm, cm/sec"
+no comments,1.0,"(141347, 2)","2D cursor position (x, y) ",sub-monk-g_ses-session4.nwb,cursor,1c03b4a4-0f11-4eef-981b-ff015d5b7b91,TimeSeries,0.0,60.0,0.0,,cm
+,,"(398,)","Stop time of epoch, in seconds",sub-monk-g_ses-session5.nwb,stop_time,8f6e20d1-f215-44aa-a3c6-6744dcc3ffac,VectorData,,,,,
+,,"(398,)","Start time of epoch, in seconds",sub-monk-g_ses-session5.nwb,start_time,8063779e-21d3-493c-9772-c4ef1baa00f2,VectorData,,,,,
+,,"(398,)",,sub-monk-g_ses-session5.nwb,id,e57a71de-59d2-4be8-afdd-899d257e172f,ElementIdentifiers,,,,,
+no comments,1.0,"(152485,)","binary variable where ""1"" indicates bins which BMI was updated (10 hz, task runs at 60 hz)",sub-monk-g_ses-session5.nwb,update_bmi,31e0d516-14a0-41df-bfb7-478ab14a46f2,TimeSeries,0.0,60.0,0.0,,binary indicator
+no comments,1.0,"(152485,)",task entry number for trials (corresponds to task ID in bmi3d db.sql file,sub-monk-g_ses-session5.nwb,te_num,dcbe85d9-79ef-4cdd-b9f2-cb568215079c,TimeSeries,0.0,60.0,0.0,,int
+no comments,1.0,"(152485, 5)","target state (2d-pos, 2d-vel, offset) -- location of target",sub-monk-g_ses-session5.nwb,target_state,2c64f49a-3025-4f9a-af26-d4f7937faaa3,TimeSeries,0.0,60.0,0.0,,cm
+no comments,1.0,"(152485, 42)",binned spike counts used for BMI control,sub-monk-g_ses-session5.nwb,spike_counts,9a28d365-c67e-4d13-8227-e01d98fb12fa,TimeSeries,0.0,60.0,0.0,,cnt
+no comments,1.0,"(152485, 2)","position of obstacle (center of square, is (0,0) if no obstacle)",sub-monk-g_ses-session5.nwb,obstacle_position,06399df6-5a0f-4c0e-a8ce-22b9564d869b,TimeSeries,0.0,60.0,0.0,,cm
+no comments,1.0,"(152485,)","description of obstacle shape (square, and side length of square in cm, is ""na"" if no obstacle",sub-monk-g_ses-session5.nwb,obs_details,83ddbf1d-d8b3-4640-bfcc-8d87887ec0d7,TimeSeries,0.0,60.0,0.0,,text
+no comments,1.0,"(152485, 5)","decoder state (2d-pos, 2d-vel, offset)",sub-monk-g_ses-session5.nwb,decoder_state,7ad71875-238f-4df6-94e1-332ed9c0b784,TimeSeries,0.0,60.0,0.0,,"cm, cm/sec"
+no comments,1.0,"(152485, 2)","2D cursor position (x, y) ",sub-monk-g_ses-session5.nwb,cursor,d7410c64-372b-4d9e-afa9-c7661adf7a0f,TimeSeries,0.0,60.0,0.0,,cm
+,,"(156,)","Stop time of epoch, in seconds",sub-monk-g_ses-session6.nwb,stop_time,1524b721-5e24-4828-b057-17c062fec9e8,VectorData,,,,,
+,,"(156,)","Start time of epoch, in seconds",sub-monk-g_ses-session6.nwb,start_time,9e830bd5-0d1b-4f50-ab0e-ee03349159cb,VectorData,,,,,
+,,"(156,)",,sub-monk-g_ses-session6.nwb,id,12af7197-8a8b-4b6c-aaff-81cc2baa00be,ElementIdentifiers,,,,,
+no comments,1.0,"(68778,)","binary variable where ""1"" indicates bins which BMI was updated (10 hz, task runs at 60 hz)",sub-monk-g_ses-session6.nwb,update_bmi,833464b5-b0c2-4040-9ebe-679562781c3b,TimeSeries,0.0,60.0,0.0,,binary indicator
+no comments,1.0,"(68778,)",task entry number for trials (corresponds to task ID in bmi3d db.sql file,sub-monk-g_ses-session6.nwb,te_num,0e8f86f6-c039-4403-9953-73f4cb83f951,TimeSeries,0.0,60.0,0.0,,int
+no comments,1.0,"(68778, 5)","target state (2d-pos, 2d-vel, offset) -- location of target",sub-monk-g_ses-session6.nwb,target_state,d3ead29a-06e9-4740-9ddb-47ac8b825cbb,TimeSeries,0.0,60.0,0.0,,cm
+no comments,1.0,"(68778, 50)",binned spike counts used for BMI control,sub-monk-g_ses-session6.nwb,spike_counts,3d283d9f-7094-4246-9268-70296ed56e77,TimeSeries,0.0,60.0,0.0,,cnt
+no comments,1.0,"(68778, 2)","position of obstacle (center of square, is (0,0) if no obstacle)",sub-monk-g_ses-session6.nwb,obstacle_position,aea157d7-c120-44ae-97fe-35cdf6b006ad,TimeSeries,0.0,60.0,0.0,,cm
+no comments,1.0,"(68778,)","description of obstacle shape (square, and side length of square in cm, is ""na"" if no obstacle",sub-monk-g_ses-session6.nwb,obs_details,3bc6c43a-ac47-4a1f-a440-50b5cffdcac7,TimeSeries,0.0,60.0,0.0,,text
+no comments,1.0,"(68778, 5)","decoder state (2d-pos, 2d-vel, offset)",sub-monk-g_ses-session6.nwb,decoder_state,8a9715ce-f033-4cf5-964d-3c5f08982fd9,TimeSeries,0.0,60.0,0.0,,"cm, cm/sec"
+no comments,1.0,"(68778, 2)","2D cursor position (x, y) ",sub-monk-g_ses-session6.nwb,cursor,d4a5380d-68b7-4c33-943a-c2c7077da57f,TimeSeries,0.0,60.0,0.0,,cm
+,,"(164,)","Stop time of epoch, in seconds",sub-monk-g_ses-session7.nwb,stop_time,ce5a96af-6916-4af0-933b-6cec4ac5ce2c,VectorData,,,,,
+,,"(164,)","Start time of epoch, in seconds",sub-monk-g_ses-session7.nwb,start_time,583fbf0b-6a0e-4aa9-bd77-288b13ff434d,VectorData,,,,,
+,,"(164,)",,sub-monk-g_ses-session7.nwb,id,7f06ff39-119f-4ce5-9f81-98a9ce689955,ElementIdentifiers,,,,,
+no comments,1.0,"(46309,)","binary variable where ""1"" indicates bins which BMI was updated (10 hz, task runs at 60 hz)",sub-monk-g_ses-session7.nwb,update_bmi,2fc4c126-1f23-4a51-9c93-a0d483d26e64,TimeSeries,0.0,60.0,0.0,,binary indicator
+no comments,1.0,"(46309,)",task entry number for trials (corresponds to task ID in bmi3d db.sql file,sub-monk-g_ses-session7.nwb,te_num,48085a4b-7ef4-453c-bace-61fc2e47719d,TimeSeries,0.0,60.0,0.0,,int
+no comments,1.0,"(46309, 5)","target state (2d-pos, 2d-vel, offset) -- location of target",sub-monk-g_ses-session7.nwb,target_state,93a5cb80-a72f-4a67-947c-5f36c1219e19,TimeSeries,0.0,60.0,0.0,,cm
+no comments,1.0,"(46309, 48)",binned spike counts used for BMI control,sub-monk-g_ses-session7.nwb,spike_counts,05db25ed-3556-404f-a376-e112d93df624,TimeSeries,0.0,60.0,0.0,,cnt
+no comments,1.0,"(46309, 2)","position of obstacle (center of square, is (0,0) if no obstacle)",sub-monk-g_ses-session7.nwb,obstacle_position,69d075de-02e5-42c3-848a-122fb2da6994,TimeSeries,0.0,60.0,0.0,,cm
+no comments,1.0,"(46309,)","description of obstacle shape (square, and side length of square in cm, is ""na"" if no obstacle",sub-monk-g_ses-session7.nwb,obs_details,09b6633d-671c-4724-a875-4ea979cfb243,TimeSeries,0.0,60.0,0.0,,text
+no comments,1.0,"(46309, 5)","decoder state (2d-pos, 2d-vel, offset)",sub-monk-g_ses-session7.nwb,decoder_state,e663b99b-eda1-4712-bb04-4d44ab8ca558,TimeSeries,0.0,60.0,0.0,,"cm, cm/sec"
+no comments,1.0,"(46309, 2)","2D cursor position (x, y) ",sub-monk-g_ses-session7.nwb,cursor,0211c405-687f-41de-8572-bd577992ded0,TimeSeries,0.0,60.0,0.0,,cm
+,,"(139,)","Stop time of epoch, in seconds",sub-monk-g_ses-session8.nwb,stop_time,ed092caa-6915-4ad3-b19d-0867ed1c74b8,VectorData,,,,,
+,,"(139,)","Start time of epoch, in seconds",sub-monk-g_ses-session8.nwb,start_time,a1f26ccd-5a6e-40c4-8b82-d37734fe322a,VectorData,,,,,
+,,"(139,)",,sub-monk-g_ses-session8.nwb,id,ea6a8858-7b05-4063-bd03-caad60e15efc,ElementIdentifiers,,,,,
+no comments,1.0,"(49950,)","binary variable where ""1"" indicates bins which BMI was updated (10 hz, task runs at 60 hz)",sub-monk-g_ses-session8.nwb,update_bmi,0747d81f-5e89-4ec8-b3d6-5e0d86b2aeac,TimeSeries,0.0,60.0,0.0,,binary indicator
+no comments,1.0,"(49950,)",task entry number for trials (corresponds to task ID in bmi3d db.sql file,sub-monk-g_ses-session8.nwb,te_num,4b47a646-706f-433b-981a-56d519a3e49a,TimeSeries,0.0,60.0,0.0,,int
+no comments,1.0,"(49950, 5)","target state (2d-pos, 2d-vel, offset) -- location of target",sub-monk-g_ses-session8.nwb,target_state,c5f19475-bcf7-4a76-8b87-b8780c86d051,TimeSeries,0.0,60.0,0.0,,cm
+no comments,1.0,"(49950, 48)",binned spike counts used for BMI control,sub-monk-g_ses-session8.nwb,spike_counts,d80dd1aa-1753-43f5-98df-50f329b394ad,TimeSeries,0.0,60.0,0.0,,cnt
+no comments,1.0,"(49950, 2)","position of obstacle (center of square, is (0,0) if no obstacle)",sub-monk-g_ses-session8.nwb,obstacle_position,0f81b702-d8bb-4e3c-9c42-658ddde0fbbc,TimeSeries,0.0,60.0,0.0,,cm
+no comments,1.0,"(49950,)","description of obstacle shape (square, and side length of square in cm, is ""na"" if no obstacle",sub-monk-g_ses-session8.nwb,obs_details,2c0ee971-7aa9-449d-b6cb-1d9dd1824e92,TimeSeries,0.0,60.0,0.0,,text
+no comments,1.0,"(49950, 5)","decoder state (2d-pos, 2d-vel, offset)",sub-monk-g_ses-session8.nwb,decoder_state,9721461d-ae51-4af9-bd82-6b0717832303,TimeSeries,0.0,60.0,0.0,,"cm, cm/sec"
+no comments,1.0,"(49950, 2)","2D cursor position (x, y) ",sub-monk-g_ses-session8.nwb,cursor,31ac18d8-a9df-461b-9c1c-661b17cf95ec,TimeSeries,0.0,60.0,0.0,,cm
+,,"(370,)","Stop time of epoch, in seconds",sub-monk-j_ses-session0.nwb,stop_time,2bdcb8b2-9f90-4a83-825f-0e5d30ef3912,VectorData,,,,,
+,,"(370,)","Start time of epoch, in seconds",sub-monk-j_ses-session0.nwb,start_time,6b7882b2-8e56-423d-810c-2f9680a9dc08,VectorData,,,,,
+,,"(370,)",,sub-monk-j_ses-session0.nwb,id,3954b0b7-c521-46c3-a568-964ce69bacaa,ElementIdentifiers,,,,,
+no comments,1.0,"(852000,)","binary variable where ""1"" indicates bins which BMI was updated (200 hz, task runs at 200 hz)",sub-monk-j_ses-session0.nwb,update_bmi,e93cd26f-d5e8-4f93-b427-cfd22ce4ac6f,TimeSeries,0.0,200.0,0.0,,binary indicator
+no comments,1.0,"(852000,)",task entry number for trials (corresponds to filenames,sub-monk-j_ses-session0.nwb,te_num,a8de18e5-978b-4fe8-bcae-0c185f8c3c98,TimeSeries,0.0,200.0,0.0,,int
+no comments,1.0,"(852000, 5)","target state (2d-pos, 2d-vel, offset) -- location of target (cm)",sub-monk-j_ses-session0.nwb,target_state,01e875d0-c6f2-4a49-aace-06ceaa5bf243,TimeSeries,0.0,200.0,0.0,,cm
+no comments,1.0,"(852000, 20)",binned spike counts used for BMI control,sub-monk-j_ses-session0.nwb,spike_counts,99fe0eb5-0015-4058-ac77-c17e7b54a91e,TimeSeries,0.0,200.0,0.0,,cnt
+no comments,1.0,"(852000, 2)","obstacle position (x, y) (cm)",sub-monk-j_ses-session0.nwb,obstacle_position,b05f26f8-f02b-44d6-acee-da3d6764eb34,TimeSeries,0.0,200.0,0.0,,cm
+no comments,1.0,"(852000, 5)","obstacle shape (position (x,y), major/minor radius, and orientation of obstacle) (cm)",sub-monk-j_ses-session0.nwb,obs_details,1ebfbe50-218a-44b1-8a0d-5d569ec063fb,TimeSeries,0.0,200.0,0.0,,text
+no comments,1.0,"(852000, 5)","decoder state (2d-pos, 2d-vel, offset) (meters, m/sec)",sub-monk-j_ses-session0.nwb,decoder_state,c4166838-29c4-4820-ad17-b7cc22d250fd,TimeSeries,0.0,200.0,0.0,,"m, m/sec"
+no comments,1.0,"(852000, 2)","2D cursor position (x, y) (meters)",sub-monk-j_ses-session0.nwb,cursor,0f19ea7c-2a5d-4118-ac21-2b5ad6d35808,TimeSeries,0.0,200.0,0.0,,m
+,,"(168,)","Stop time of epoch, in seconds",sub-monk-j_ses-session1.nwb,stop_time,578d9ae9-be74-4bc1-9616-9df1ce464634,VectorData,,,,,
+,,"(168,)","Start time of epoch, in seconds",sub-monk-j_ses-session1.nwb,start_time,44678aba-5b91-43b0-9949-5b9cc7256d4f,VectorData,,,,,
+,,"(168,)",,sub-monk-j_ses-session1.nwb,id,7a4be815-10bb-493e-b143-9c655b21c297,ElementIdentifiers,,,,,
+no comments,1.0,"(544997,)","binary variable where ""1"" indicates bins which BMI was updated (200 hz, task runs at 200 hz)",sub-monk-j_ses-session1.nwb,update_bmi,bd4847ab-8b6f-462f-ae56-50ce6564b8be,TimeSeries,0.0,200.0,0.0,,binary indicator
+no comments,1.0,"(544997,)",task entry number for trials (corresponds to filenames,sub-monk-j_ses-session1.nwb,te_num,7c303945-6835-4bdb-9ced-2de3d05e6b05,TimeSeries,0.0,200.0,0.0,,int
+no comments,1.0,"(544997, 5)","target state (2d-pos, 2d-vel, offset) -- location of target (cm)",sub-monk-j_ses-session1.nwb,target_state,660bbc6f-45f4-4742-925a-b5125d7b36a4,TimeSeries,0.0,200.0,0.0,,cm
+no comments,1.0,"(544997, 20)",binned spike counts used for BMI control,sub-monk-j_ses-session1.nwb,spike_counts,de255f15-3e22-4c72-8796-1d342401fa04,TimeSeries,0.0,200.0,0.0,,cnt
+no comments,1.0,"(544997, 2)","obstacle position (x, y) (cm)",sub-monk-j_ses-session1.nwb,obstacle_position,7abaa99f-d11d-4f77-9275-eb8426d47556,TimeSeries,0.0,200.0,0.0,,cm
+no comments,1.0,"(544997, 5)","obstacle shape (position (x,y), major/minor radius, and orientation of obstacle) (cm)",sub-monk-j_ses-session1.nwb,obs_details,cf9e5d3a-0ff4-4c1b-a7e5-9217d3d19b36,TimeSeries,0.0,200.0,0.0,,text
+no comments,1.0,"(544997, 5)","decoder state (2d-pos, 2d-vel, offset) (meters, m/sec)",sub-monk-j_ses-session1.nwb,decoder_state,7b1a3610-9c4f-48d8-8a53-6c3d5de88c6c,TimeSeries,0.0,200.0,0.0,,"m, m/sec"
+no comments,1.0,"(544997, 2)","2D cursor position (x, y) (meters)",sub-monk-j_ses-session1.nwb,cursor,4c7fda38-a515-4964-8db1-6e6feed4153c,TimeSeries,0.0,200.0,0.0,,m
+,,"(223,)","Stop time of epoch, in seconds",sub-monk-j_ses-session2.nwb,stop_time,92b0dd6a-8437-44ef-8e84-6d748ddc7ba2,VectorData,,,,,
+,,"(223,)","Start time of epoch, in seconds",sub-monk-j_ses-session2.nwb,start_time,a472c3dd-cb0c-4005-9f25-5bd0712cc5d1,VectorData,,,,,
+,,"(223,)",,sub-monk-j_ses-session2.nwb,id,e203ff20-41d3-4993-b9b5-cfd0d366997c,ElementIdentifiers,,,,,
+no comments,1.0,"(312000,)","binary variable where ""1"" indicates bins which BMI was updated (200 hz, task runs at 200 hz)",sub-monk-j_ses-session2.nwb,update_bmi,4f3502fe-bf1c-4970-8963-55362367156b,TimeSeries,0.0,200.0,0.0,,binary indicator
+no comments,1.0,"(312000,)",task entry number for trials (corresponds to filenames,sub-monk-j_ses-session2.nwb,te_num,98afb603-21f4-4243-9555-ed611df55faa,TimeSeries,0.0,200.0,0.0,,int
+no comments,1.0,"(312000, 5)","target state (2d-pos, 2d-vel, offset) -- location of target (cm)",sub-monk-j_ses-session2.nwb,target_state,acc82826-a76d-4125-a54f-87fdb05fb529,TimeSeries,0.0,200.0,0.0,,cm
+no comments,1.0,"(312000, 20)",binned spike counts used for BMI control,sub-monk-j_ses-session2.nwb,spike_counts,003c8458-e14c-4854-a5ae-f07aa8973422,TimeSeries,0.0,200.0,0.0,,cnt
+no comments,1.0,"(312000, 2)","obstacle position (x, y) (cm)",sub-monk-j_ses-session2.nwb,obstacle_position,2a907469-16f4-4b0d-9d38-370b9c32e89b,TimeSeries,0.0,200.0,0.0,,cm
+no comments,1.0,"(312000, 5)","obstacle shape (position (x,y), major/minor radius, and orientation of obstacle) (cm)",sub-monk-j_ses-session2.nwb,obs_details,630fd42f-32d1-41f5-9a61-c871284867bc,TimeSeries,0.0,200.0,0.0,,text
+no comments,1.0,"(312000, 5)","decoder state (2d-pos, 2d-vel, offset) (meters, m/sec)",sub-monk-j_ses-session2.nwb,decoder_state,ec233a9c-a243-45e1-a200-10904b0cb173,TimeSeries,0.0,200.0,0.0,,"m, m/sec"
+no comments,1.0,"(312000, 2)","2D cursor position (x, y) (meters)",sub-monk-j_ses-session2.nwb,cursor,4c93864f-d39b-45ec-be34-785879ab5b19,TimeSeries,0.0,200.0,0.0,,m
+,,"(181,)","Stop time of epoch, in seconds",sub-monk-j_ses-session3.nwb,stop_time,860d8853-5b34-44e8-831b-5f7ac229c4a7,VectorData,,,,,
+,,"(181,)","Start time of epoch, in seconds",sub-monk-j_ses-session3.nwb,start_time,b3c9dd34-df7c-4e0e-91c5-6a1121c5ba58,VectorData,,,,,
+,,"(181,)",,sub-monk-j_ses-session3.nwb,id,7897c6aa-ad8e-4e36-8651-4b8dcb95e54b,ElementIdentifiers,,,,,
+no comments,1.0,"(432000,)","binary variable where ""1"" indicates bins which BMI was updated (200 hz, task runs at 200 hz)",sub-monk-j_ses-session3.nwb,update_bmi,50d1e0b6-50ec-4cd4-8d4d-e30b72a85730,TimeSeries,0.0,200.0,0.0,,binary indicator
+no comments,1.0,"(432000,)",task entry number for trials (corresponds to filenames,sub-monk-j_ses-session3.nwb,te_num,373a19b2-df3e-4620-a773-8d8d44203766,TimeSeries,0.0,200.0,0.0,,int
+no comments,1.0,"(432000, 5)","target state (2d-pos, 2d-vel, offset) -- location of target (cm)",sub-monk-j_ses-session3.nwb,target_state,99c52cbd-e9ec-44da-98d7-81bc61079154,TimeSeries,0.0,200.0,0.0,,cm
+no comments,1.0,"(432000, 21)",binned spike counts used for BMI control,sub-monk-j_ses-session3.nwb,spike_counts,bf6bae6f-0943-4a8b-b232-d88bcbd95b85,TimeSeries,0.0,200.0,0.0,,cnt
+no comments,1.0,"(432000, 2)","obstacle position (x, y) (cm)",sub-monk-j_ses-session3.nwb,obstacle_position,1251949c-9461-4d7b-b2af-28d16a121687,TimeSeries,0.0,200.0,0.0,,cm
+no comments,1.0,"(432000, 5)","obstacle shape (position (x,y), major/minor radius, and orientation of obstacle) (cm)",sub-monk-j_ses-session3.nwb,obs_details,37ce184b-8ed6-429b-a8b3-4695c7b1a037,TimeSeries,0.0,200.0,0.0,,text
+no comments,1.0,"(432000, 5)","decoder state (2d-pos, 2d-vel, offset) (meters, m/sec)",sub-monk-j_ses-session3.nwb,decoder_state,2f8f15e0-064e-4a59-a563-9d74c0190e77,TimeSeries,0.0,200.0,0.0,,"m, m/sec"
+no comments,1.0,"(432000, 2)","2D cursor position (x, y) (meters)",sub-monk-j_ses-session3.nwb,cursor,6a6e3596-7347-47f3-901a-fb44b9710817,TimeSeries,0.0,200.0,0.0,,m

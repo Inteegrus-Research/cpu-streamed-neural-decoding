@@ -1,0 +1,14 @@
+subject,session,channels,train,val,test,trial_leakage_ok
+monk_g,sub-monk-g_ses-session0,44,29466,6901,6213,True
+monk_g,sub-monk-g_ses-session1,35,17713,3558,3523,True
+monk_g,sub-monk-g_ses-session2,148,35093,7235,8333,True
+monk_g,sub-monk-g_ses-session3,53,35987,8147,7162,True
+monk_g,sub-monk-g_ses-session4,151,29651,5763,5846,True
+monk_g,sub-monk-g_ses-session5,42,23523,6209,4953,True
+monk_g,sub-monk-g_ses-session6,50,9792,1562,1929,True
+monk_g,sub-monk-g_ses-session7,48,12954,2770,2986,True
+monk_g,sub-monk-g_ses-session8,48,12841,2792,3131,True
+monk_j,sub-monk-j_ses-session0,20,16323,3056,2968,True
+monk_j,sub-monk-j_ses-session1,20,11474,2334,2121,True
+monk_j,sub-monk-j_ses-session2,20,9865,2101,1981,True
+monk_j,sub-monk-j_ses-session3,21,14067,2522,2368,True

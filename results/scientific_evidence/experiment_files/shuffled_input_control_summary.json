@@ -1,0 +1,12 @@
+{
+  "audit_subject": "monk_j",
+  "audit_session": "sub-monk-j_ses-session3",
+  "primary_model": "TCN-V1",
+  "normal_r_mean": 0.9926457240607842,
+  "normal_r2_mean": 0.9840853756962559,
+  "shuffled_r_mean": 0.4829087846231957,
+  "shuffled_r2_mean": -0.006765483706078823,
+  "r_degradation": 0.5097369394375886,
+  "r2_degradation": 0.9908508594023346,
+  "shuffle_repeats": 3
+}

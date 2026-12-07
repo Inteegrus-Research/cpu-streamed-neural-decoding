@@ -1,0 +1,22 @@
+\begin{table}[H]
+\caption{Measured local CPU inference latency and throughput by execution path.}
+\label{tab:cpu_runtime}
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrr}
+\toprule
+Mode & Timed calls & P50 ($\mu$s) & P95 ($\mu$s) & P99 ($\mu$s) & P99.9 ($\mu$s) & Maximum ($\mu$s) & Throughput (calls/s) \\
+\midrule
+pytorch model only & 10,000 & 1294.2 & 1938.7 & 2626.5 & 3537.9 & 5208.0 & 716.9 \\
+onnxruntime model only & 10,000 & 219.8 & 313.6 & 383.2 & 498.0 & 1084.8 & 4306.5 \\
+pytorch full pipeline & 10,000 & 1335.0 & 1793.7 & 2949.2 & 3855.9 & 6294.3 & 702.2 \\
+onnxruntime full pipeline & 10,000 & 292.1 & 585.4 & 814.5 & 2131.8 & 5169.9 & 2863.5 \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{1.5mm}
+\begin{minipage}{0.96\textwidth}\footnotesize Measurements are specific to the reported host, operating system, build, and runtime configuration; do not generalize as hardware-independent latency guarantees.\end{minipage}
+\end{table}

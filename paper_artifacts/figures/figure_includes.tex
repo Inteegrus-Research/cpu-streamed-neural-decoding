@@ -1,0 +1,57 @@
+% Generated figure includes. Keep figure captions and interpretation in the manuscript.
+% MDPI Bioengineering usually accepts vector PDF; TIFF is exported at 600 dpi as well.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/paper_artifacts/figure_01_study_workflow.pdf}
+\caption{End-to-end research workflow from NWB preprocessing through session-level decoder benchmarking, ablation, and same-host deployment replay.}
+\label{fig:figure_01_study_workflow}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/paper_artifacts/figure_02_model_performance.pdf}
+\caption{Distribution of session-level R$^2$ across benchmarked decoder families. Each point represents one session/run record.}
+\label{fig:figure_02_model_performance}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/paper_artifacts/figure_03_session_model_heatmap.pdf}
+\caption{Session-wise decoder performance matrix using R$^2$; blank cells indicate missing session-model results.}
+\label{fig:figure_03_session_model_heatmap}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/paper_artifacts/figure_04_accuracy_complexity_tradeoff.pdf}
+\caption{Relationship between across-session predictive performance and measured model complexity; local deployment timing is reported separately.}
+\label{fig:figure_04_accuracy_complexity_tradeoff}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/paper_artifacts/figure_05_axis_specific_performance.pdf}
+\caption{Axis-specific velocity decoding performance (mean and standard deviation across session-level experiment records); Pearson r is undefined for the constant-output Mean Velocity baseline and is marked N/A.}
+\label{fig:figure_05_axis_specific_performance}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/paper_artifacts/figure_06_temporal_context_ablation.pdf}
+\caption{Temporal-context ablation for 16-, 32-, and 64-bin causal inputs; estimates and confidence intervals are calculated over session-level means.}
+\label{fig:figure_06_temporal_context_ablation}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/paper_artifacts/figure_07_channel_reduction.pdf}
+\caption{Channel-reduction analysis at 100\%, 50\%, and 25\% retained channels; subset draws are averaged within session before uncertainty estimation.}
+\label{fig:figure_07_channel_reduction}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/paper_artifacts/figure_08_deployment_latency.pdf}
+\caption{Local CPU inference and sustained C++/ONNX replay latency; the 20-ms reference is the nominal 50-Hz cycle deadline.}
+\label{fig:figure_08_deployment_latency}
+\end{figure}

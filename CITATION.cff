@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "If you use this repository, please cite the associated research manuscript."
+title: "Accuracy–Latency Trade-offs in Continuous Intracortical Kinematic Decoding"
+abstract: "A benchmark of causal temporal convolutional networks and alternative decoders for continuous intracortical kinematic prediction, including CPU streaming deployment."
+type: software
+date-released: 2026-11-16
+version: 1.0.0
+license: MIT

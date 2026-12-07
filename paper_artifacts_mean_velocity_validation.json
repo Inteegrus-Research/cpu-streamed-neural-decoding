@@ -1,0 +1,39 @@
+{
+  "status": "PASS",
+  "source_benchmark": "<LOCAL_HOME>/Research/Real-time Causal Intracortical Neural Decoder/phase-3-4-models-outpus/phase3_4_benchmark_final/all_experiments.csv",
+  "benchmark_rows": 117,
+  "unique_models": 9,
+  "mean_velocity_rows": 13,
+  "mean_velocity_valid_r2": 13,
+  "mean_velocity_r2_median": -0.0069880076044211,
+  "mean_velocity_r2_min": -0.0396798261163346,
+  "mean_velocity_r2_max": -0.0003396958902485,
+  "mean_velocity_rmse_valid": 13,
+  "mean_velocity_mae_valid": 13,
+  "mean_velocity_pearson_r": "N/A (constant predictions; mathematically undefined)",
+  "table_output_checks": {
+    "table_02_decoder_performance.tex": true,
+    "table_03_axis_metrics.tex": true,
+    "mean_velocity_session_metrics.csv": true
+  },
+  "figures": [
+    "figure_01_study_workflow.pdf",
+    "figure_02_model_performance.pdf",
+    "figure_03_session_model_heatmap.pdf",
+    "figure_04_accuracy_complexity_tradeoff.pdf",
+    "figure_05_axis_specific_performance.pdf",
+    "figure_06_temporal_context_ablation.pdf",
+    "figure_07_channel_reduction.pdf",
+    "figure_08_deployment_latency.pdf"
+  ],
+  "tables": [
+    "table_01_dataset_sessions.tex",
+    "table_02_decoder_performance.tex",
+    "table_03_axis_metrics.tex",
+    "table_04_complexity_tradeoff.tex",
+    "table_05_temporal_context.tex",
+    "table_06_channel_reduction.tex",
+    "table_07_cpu_runtime.tex",
+    "table_08_streaming_validation.tex"
+  ]
+}

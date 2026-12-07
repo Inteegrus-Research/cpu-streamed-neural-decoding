@@ -1,0 +1,56 @@
+{
+  "dataset": "DANDI 000404",
+  "subject": "monk_j",
+  "session": "sub-monk-j_ses-session3",
+  "model": "TCN-V1",
+  "channels": 21,
+  "window_bins": 64,
+  "target_rate_hz": 50,
+  "dt_s": 0.02,
+  "parameters": 76066,
+  "tcn": {
+    "sizes": [
+      32,
+      64,
+      64,
+      64
+    ],
+    "kernel": 3,
+    "dilations": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "dropout": 0.1,
+    "receptive_field_bins": 61,
+    "receptive_field_seconds": 1.22
+  },
+  "preprocessing": [
+    "raw spike counts",
+    "sqrt(count)",
+    "train-only channel normalization"
+  ],
+  "postprocessing": [
+    "velocity normalization reversal"
+  ],
+  "onnx": {
+    "input_name": "input",
+    "output_name": "velocity",
+    "input_shape": [
+      1,
+      64,
+      21
+    ],
+    "output_shape": [
+      1,
+      2
+    ],
+    "opset": 18
+  },
+  "verification": {
+    "saved_prediction_max_abs_error": 1.1920928955078125e-07,
+    "onnxruntime_max_abs_error": 3.5762786865234375e-07,
+    "raw_reconstruction_max_abs_error": 0.0
+  }
+}

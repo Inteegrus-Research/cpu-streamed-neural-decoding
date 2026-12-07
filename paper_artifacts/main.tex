@@ -1,0 +1,544 @@
+%% MDPI Bioengineering manuscript draft
+%% Main file: upload this file at the Overleaf project root.
+%% Expected folders: paper_artifacts/figures/ and paper_artifacts/tables/.
+%% Replace the corresponding-author email before submission and re-check source-unit provenance.
+
+\documentclass[bioengineering,article,submit,pdftex,oneauthor]{Definitions/mdpi}
+
+% Core mathematical, pseudocode, and table packages.
+\usepackage{mathtools}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+% Figures and tables in the uploaded Overleaf folders are included directly.
+\graphicspath{{paper_artifacts/figures/}}
+\newcommand{\TCN}{\textsc{TCN}}
+\newcommand{\ONNX}{\textsc{ONNX}}
+\newcommand{\Rtwo}{$R^2$}
+\newcommand{\vx}{v_x}
+\newcommand{\vy}{v_y}
+\newcommand{\vect}[1]{\boldsymbol{#1}}
+
+%=================================================================
+% MDPI metadata
+%=================================================================
+\firstpage{1}
+\makeatletter
+\setcounter{page}{\@firstpage}
+\makeatother
+\pubvolume{1}
+\issuenum{1}
+\articlenumber{0}
+\pubyear{2026}
+\copyrightyear{2026}
+\datereceived{ }
+\daterevised{ }
+\dateaccepted{ }
+\datepublished{ }
+\hreflink{https://doi.org/} % No DOI has been assigned at submission stage.
+
+\Title{Benchmarking Causal Temporal Convolutional Networks for Continuous Intracortical Kinematic Decoding: Predictive Performance, Ablations, and CPU Streaming}
+\TitleCitation{Benchmarking Causal Temporal Convolutional Networks for Continuous Intracortical Kinematic Decoding}
+
+% Confirm author list and order with all contributors before submission.
+\Author{Keerthi Kumar K.J. $^{1}$}
+\AuthorNames{Keerthi Kumar K.J.}
+\AuthorCitation{Keerthi Kumar, K.J.}
+\address{$^{1}$ \quad Department of Electronics and Communication Engineering, KPR Institute of Engineering and Technology, Coimbatore 641407, Tamil Nadu, India}
+\corres{Correspondence: [insert corresponding-author email before submission].}
+
+\abstract{Continuous intracortical kinematic decoding must balance predictive quality, computational cost, and reliable per-sample inference. We benchmarked causal temporal convolutional networks (TCNs) for two-dimensional cursor-velocity prediction from motor-cortical spike counts. The primary benchmark comprised 117 session--decoder runs across 13 sessions from DANDI 000404. Nine decoders were compared: Mean Velocity, Wiener/ridge, a multilayer perceptron (MLP), a gated recurrent unit (GRU), a long short-term memory (LSTM) network, TCN-Small, TCN-V1, a causal Transformer, and TCN with causal attention. Whole trials were split 70/15/15 into training, validation, and test partitions before causal windowing. A further 117 ablation runs assessed temporal context and channel reduction. TCN-V1 was exported to the Open Neural Network Exchange (ONNX) format and evaluated in a C++ CPU streaming implementation. ONNX model-only inference achieved median and 99th-percentile latencies of 0.220 and 0.383 ms; full-pipeline latencies were 0.292 and 0.815 ms. In a 30,000-cycle same-host UDP replay, all outputs were ordered, with no sequence gaps, duplicates, or 20 ms deadline misses; end-to-end 99th-percentile latency was 1.596 ms. Predictive performance varied by session, supporting session-level reporting. The study provides a reproducible benchmark and demonstrates low-latency CPU inference feasibility for the tested configuration.}
+\keyword{intracortical decoding; motor cortex; kinematic prediction; temporal convolutional network; brain--computer interface; real-time inference; deployment benchmarking; neural data}
+
+\begin{document}
+
+\section{Introduction}
+
+Intracortical brain--computer interfaces (BCIs) decode neural population activity into control signals that can operate external devices. Motor-cortical activity has been used to estimate movement direction, hand trajectory, and intended control signals, establishing a foundation for neural cursor control and neuroprosthetic applications \cite{Wessberg2000,Serruya2002,Taylor2002,Carmena2003,Hochberg2006,Hochberg2012}. These results motivate decoders that map ongoing neural activity to continuous kinematic variables such as cursor velocity.
+
+BCI research also spans general-purpose interface platforms, long-term independent home use, P300 spelling and assistive communication, ECoG-based movement control, rehabilitation, and increasingly capable handwriting and speech neuroprostheses. Intracortical and brain--machine--brain systems have also explored sensory feedback through cortical stimulation. These complementary lines of work illustrate the wider scope of neural interfaces, while differing from the continuous intracortical regression task considered here \cite{Schalk2004,Sellers2010,McFarland2011,Birbaumer1999,Sellers2006,Schalk2008,Daly2008,ODoherty2011,Flesher2016,Makin2020,Willett2021,Willett2023Speech,Lebedev2006,Nicolelis2009,Donoghue2008}.
+
+The decoding problem is temporal. Neural responses are distributed across populations, and the relationship between population activity and movement evolves over time. Work on population dynamics and motor preparation has shown that movement-related activity cannot always be understood as an independent, instantaneous mapping from a single neural sample to a motor output \cite{Georgopoulos1982,Paninski2004,Truccolo2010,Shenoy2013,Kaufman2014,Perich2018,Gallego2020}. Low-dimensional and multiscale descriptions of population activity further motivate models that use temporal context while preserving the causal ordering required for online inference \cite{Sussillo2015,Pandarinath2018,Abbaspourazad2021,Athalye2023}.
+
+Linear decoders and state-space models remain important baselines because they are interpretable and computationally efficient. Kalman-filter approaches, for example, have a long history in motor-cortical population decoding \cite{Wu2006}. Neural models can represent nonlinear relationships and temporal structure, but their practical value depends on more than a single accuracy score. Recurrent networks such as GRUs and LSTMs offer gated temporal memory, whereas Transformers use attention to integrate sequence information \cite{Cho2014,Hochreiter1997,Vaswani2017}. Temporal convolutional networks provide an alternative based on causal convolutions and dilation, enabling parallel sequence processing while controlling the temporal receptive field \cite{Bai2018}.
+
+For a decoder intended for streaming use, model evaluation should therefore connect three questions: (i) how predictive performance varies across recording sessions; (ii) how temporal context and channel availability affect performance; and (iii) whether inference can meet the sampling interval on the target CPU implementation. These questions should be examined with strict separation of training, validation, and test trials, as overlapping temporal windows can otherwise create overly optimistic estimates when data partitions share samples or trials.
+
+This study benchmarks nine decoders using 13 sessions from DANDI 000404, a public dataset containing monkey motor-cortex spike counts and two-dimensional brain--machine-interface cursor kinematics \cite{Athalye2023,DANDI404}. The study is organized around a session-specific causal TCN-V1 decoder, comparison with classical, recurrent, and attention-based alternatives, context and channel-reduction ablations, and CPU runtime evaluation. The contributions are:
+\begin{enumerate}
+    \item A session-resolved benchmark of nine decoders over 13 recording sessions, with trial-level train/validation/test partitioning and causal input windows.
+    \item Controlled ablations of temporal context (16, 32, and 64 bins) and channel availability (50\% and 25\%, each with three subset seeds).
+    \item A deployment study connecting PyTorch and ONNX inference measurements to a C++ same-host UDP stream replay, including sequence-integrity and sampling-deadline checks.
+\end{enumerate}
+The work is an offline, session-specific engineering evaluation using existing animal data. It does not evaluate cross-session transfer, cross-subject generalization, a clinical population, or a physical implant.
+
+\section{Related Work}
+
+\subsection{Intracortical kinematic decoding}
+
+Early motor-cortical studies established that ensembles of neurons can predict hand trajectories and control external effectors \cite{Wessberg2000,Serruya2002,Taylor2002,Carmena2003}. Later demonstrations showed direct cortical control of robotic devices and cursor-like interfaces in both animal and human settings \cite{Hochberg2006,Hochberg2012}. State-space and Bayesian approaches formalized decoding as the estimation of movement variables from population activity \cite{Wu2006}. These studies establish the importance of reliable estimates of continuous kinematics and provide the methodological context for a comparative decoder benchmark.
+
+\subsection{Temporal models for neural data}
+
+Motor-cortical signals exhibit temporal structure across timescales, and models of neural population dynamics have been used to describe movement generation and predict behavior \cite{Shenoy2013,Sussillo2015,Pandarinath2018,Abbaspourazad2021,Gallego2020}. Recurrent architectures, including GRUs and LSTMs, model temporal dependencies through state updates and gates \cite{Cho2014,Hochreiter1997}. Attention-based models provide a distinct way to relate positions within a sequence \cite{Vaswani2017}. TCNs use causal convolutions, often with dilated filters, to model time series with a bounded and configurable receptive field; empirical comparisons in general sequence modelling support their consideration alongside recurrent networks \cite{Bai2018}. The present work evaluates these families in a matched session-wise motor-decoding framework rather than proposing that any model family is universally superior.
+
+\subsection{Evaluation and deployment considerations}
+
+Performance on neural signals can depend on the recording session, the distribution of the target, and the evaluation split. Changes in cortical population dynamics over time are a central issue in neural-interface research \cite{Perich2018,Gallego2020,Athalye2023}. This motivates reporting per-session values and treating recording sessions—not highly overlapping windows—as the units for descriptive comparisons. A deployment claim also requires implementation-level evidence: model-only latency does not include preprocessing, normalization, transport, and output handling. Accordingly, this study reports both controlled local inference timings and an end-to-end stream-replay result, while keeping the latter distinct from a biological closed-loop experiment.
+
+\section{Materials and Methods}
+
+\subsection{Study design and data source}
+
+The data were obtained from DANDI Dandiset 000404, ``Monkey 2D Cursor BMI'', which provides binned spike-count activity from chronic microwire arrays in premotor/motor cortex together with brain--machine-interface behavioral data, including two-dimensional cursor kinematics and trial information \cite{DANDI404,Athalye2023}. The analysed release contained 13 recording sessions: nine labelled for monk\_g and four for monk\_j. Channel counts differed across sessions (approximately 20--151 channels), so models were fit separately for each session rather than assuming an identical channel identity or dimensionality across sessions. The source data are organized in NWB, a community standard intended to support neurophysiological data exchange and reproducible analysis \cite{Rubel2022}.
+
+The target for each time step was two-dimensional cursor velocity, represented as $\vect{y}_t=[v_{x,t},v_{y,t}]^\top$. Neural input was represented as binned spike counts. The data-processing pipeline preserved the session identity and trial boundaries. The signals were aligned and rebinned to 50 Hz, corresponding to a 20 ms time step. Any physical-unit interpretation of cursor velocity depends on the source-series metadata and the preprocessing conversion applied to that series; this provenance should be checked against the original NWB files before cross-session physical-error values are interpreted as directly comparable.
+
+\input{paper_artifacts/tables/table_01_dataset_sessions.tex}
+
+\subsection{Trial partitioning, normalization, and causal windows}
+
+Within each session, whole trials were assigned to training, validation, and test partitions in a 70\%/15\%/15\% split using random seed 42. The split was applied at the trial level before temporal windows were generated. Thus, no window crossed a trial boundary, and the same trial did not contribute windows to more than one partition. Input-normalization statistics and target-normalization statistics were estimated from the training partition only and then applied unchanged to validation and test data. Predictions were inverse-transformed before metrics that require the original target scale were computed.
+
+A standard TCN-V1 input contained the preceding 64 binned time steps, representing 1.28 s of context at 50 Hz. For session $s$, the causal input window ending at time $t$ is
+\begin{equation}
+    \vect{X}_{s,t}=\left[\vect{x}_{s,t-L+1},\ldots,\vect{x}_{s,t}\right],\qquad L=64,
+    \label{eq:window}
+\end{equation}
+where $\vect{x}_{s,t}\in\mathbb{R}^{C_s}$ is the neural-count vector and $C_s$ is the number of channels in session $s$. The decoder predicts the velocity at the final time step, $\hat{\vect{y}}_{s,t}=f_s(\vect{X}_{s,t})$. This causal construction uses only current and past samples and is consistent with forward streaming inference.
+
+\begin{algorithm}[htbp]
+\caption{Leakage-controlled construction of session-wise causal examples}
+\label{alg:windowing}
+\begin{algorithmic}[1]
+\Require Session trials $\mathcal{T}_s$, sampling rate $f_s$, window length $L$, split fractions $(0.70,0.15,0.15)$, seed $42$
+\Ensure Train, validation, and test windows with train-only normalization
+\ForAll{sessions $s$}
+    \State Align neural counts and cursor-velocity targets on the 50 Hz grid
+    \State Assign complete trials to $\mathcal{T}^{\mathrm{tr}}_s$, $\mathcal{T}^{\mathrm{val}}_s$, and $\mathcal{T}^{\mathrm{te}}_s$
+    \State Estimate neural and target scaling parameters using $\mathcal{T}^{\mathrm{tr}}_s$ only
+    \ForAll{partitions $p\in\{\mathrm{tr},\mathrm{val},\mathrm{te}\}$}
+        \ForAll{trials $\tau\in\mathcal{T}^{p}_s$}
+            \For{$t=L$ to length$(\tau)$}
+                \State $\vect{X}_{s,t}\gets[\vect{x}_{s,t-L+1},\ldots,\vect{x}_{s,t}]$
+                \State $\vect{Y}_{s,t}\gets[ v_{x,t},v_{y,t}]^\top$
+            \EndFor
+        \EndFor
+        \State Apply the training-derived scaling parameters to partition $p$
+    \EndFor
+\EndFor
+\State \Return partitioned windows and fitted scaling parameters
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Decoder benchmark}
+
+The primary benchmark comprised 117 session--decoder runs (13 sessions $\times$ 9 decoder types). Every decoder was trained and evaluated within an individual session using that session's channel configuration and trial partition. The benchmark contained the following model families:
+\begin{itemize}
+    \item \textbf{B0, Mean Velocity:} a constant reference that predicts the training-set mean velocity for each axis at every test time step.
+    \item \textbf{B1, Wiener/Ridge:} a linear mapping from the neural input representation to the two velocity outputs, with ridge regularization to stabilize the coefficient estimates \cite{Hoerl1970,Wu2006}.
+    \item \textbf{B2, MLP:} a multilayer perceptron for nonlinear mapping from the input representation to cursor velocity.
+    \item \textbf{B3 and B4, GRU and LSTM:} gated recurrent decoders that summarize temporal input using recurrent hidden states \cite{Cho2014,Hochreiter1997}.
+    \item \textbf{B5, TCN-Small:} a compact causal temporal-convolutional model.
+    \item \textbf{M1, TCN-V1:} the deployment-oriented causal TCN described below.
+    \item \textbf{M2, Causal Transformer:} a causal attention-based temporal model \cite{Vaswani2017}.
+    \item \textbf{M3, TCN+Attention:} a hybrid architecture combining causal temporal convolution with causal attention.
+\end{itemize}
+
+\subsubsection{Linear, recurrent, and attention formulations}
+
+For the Wiener/ridge baseline, the two-axis output is represented as an affine map of the flattened temporal input. Its coefficient matrix is estimated by minimizing squared training error with an $L_2$ penalty on the weights \cite{Hoerl1970}:
+\begin{equation}
+    (\hat{\vect{W}},\hat{\vect{b}})=\arg\min_{\vect{W},\vect{b}}
+    \left\|\vect{Y}-\vect{X}\vect{W}-\vect{1}\vect{b}^{\top}\right\|_F^2
+    +\lambda\|\vect{W}\|_F^2.
+    \label{eq:ridge}
+\end{equation}
+
+The GRU updates its latent state using an update gate $\vect{z}_t$, reset gate $\vect{r}_t$, and candidate state $\tilde{\vect{h}}_t$ \cite{Cho2014}:
+\begin{align}
+ \vect{z}_t&=\sigma(\vect{W}_z\vect{x}_t+\vect{U}_z\vect{h}_{t-1}+\vect{b}_z),\\
+ \vect{r}_t&=\sigma(\vect{W}_r\vect{x}_t+\vect{U}_r\vect{h}_{t-1}+\vect{b}_r),\\
+ \tilde{\vect{h}}_t&=\tanh(\vect{W}_h\vect{x}_t+\vect{U}_h(\vect{r}_t\odot\vect{h}_{t-1})+\vect{b}_h),\\
+ \vect{h}_t&=(1-\vect{z}_t)\odot\vect{h}_{t-1}+\vect{z}_t\odot\tilde{\vect{h}}_t.
+ \label{eq:gru}
+\end{align}
+The LSTM maintains a cell state and uses input, forget, and output gates to control memory flow \cite{Hochreiter1997}:
+\begin{align}
+ \vect{c}_t&=\vect{f}_t\odot\vect{c}_{t-1}+\vect{i}_t\odot\tilde{\vect{c}}_t,\\
+ \vect{h}_t&=\vect{o}_t\odot\tanh(\vect{c}_t).
+ \label{eq:lstm}
+\end{align}
+For the causal Transformer, attention is computed with a mask that prevents a time step from attending to future steps. For queries $Q$, keys $K$, and values $V$, scaled dot-product attention is \cite{Vaswani2017}:
+\begin{equation}
+    \mathrm{Attention}(Q,K,V)=\mathrm{softmax}\left(\frac{QK^\top}{\sqrt{d_k}}+M_{\mathrm{causal}}\right)V,
+    \label{eq:attention}
+\end{equation}
+where the causal mask assigns disallowed future positions a negative-infinite logit before the softmax. These equations summarize the standard model families; implementation-specific hidden widths, training schedules, and regularization settings should be taken from the corresponding saved run configurations.
+
+\subsubsection{Mean Velocity reference baseline}
+
+For session $s$, the mean-velocity baseline predicts the mean target vector estimated from training data for every time step:
+\begin{equation}
+    \hat{\vect{y}}_{s,t}^{\mathrm{mean}}=\bar{\vect{y}}_{s,\mathrm{train}},\qquad
+    \bar{\vect{y}}_{s,\mathrm{train}}=\frac{1}{N_{s,\mathrm{train}}}\sum_{i=1}^{N_{s,\mathrm{train}}}\vect{y}_{s,i}.
+    \label{eq:meanbaseline}
+\end{equation}
+Because this prediction is constant within a test partition, its sample standard deviation is zero. Pearson's correlation coefficient has a zero denominator for this baseline and is therefore mathematically undefined; it is reported as N/A rather than as a measured correlation of zero. In contrast, $R^2$, RMSE, and MAE remain computable because they compare the constant prediction with the observed test targets. The low or slightly negative $R^2$ values for this baseline are expected for a constant-mean predictor when the test targets are not predicted more accurately than the test-set mean reference. This is a meaningful baseline result, not a missing model run.
+
+\subsubsection{TCN-V1 architecture}
+
+TCN-V1 first maps the $C_s$ neural channels to a 64-dimensional feature space through a pointwise ($1\times1$) projection. The temporal stack uses causal convolutions with kernel size $k=3$ and dilation factors $d_\ell\in\{1,2,4,8,16\}$. At layer $\ell$, the representation is computed from the current and preceding activations only:
+\begin{equation}
+    \vect{h}^{(\ell)}_t=\phi\!\left(\vect{b}_{\ell}+\sum_{j=0}^{k-1}\vect{W}_{\ell,j}\vect{h}^{(\ell-1)}_{t-jd_\ell}\right),
+    \quad k=3,
+    \label{eq:causalconv}
+\end{equation}
+where $\phi$ denotes the model's nonlinear activation. A linear output head maps the final temporal representation to the two normalized cursor-velocity coordinates:
+\begin{equation}
+    \hat{\vect{y}}_t=\vect{W}_{o}\vect{h}^{(L)}_t+\vect{b}_{o}.
+    \label{eq:tcnhead}
+\end{equation}
+The deployment checkpoint documented in the project manifest used 21 input channels and 76,066 trainable parameters. Since channel count and normalization statistics depend on the session, deployment is session-specific.
+
+\begin{algorithm}[htbp]
+\caption{Causal TCN-V1 inference for a single aligned time step}
+\label{alg:tcn}
+\begin{algorithmic}[1]
+\Require Current and previous $L=64$ neural-count vectors, training-derived $\vect{\mu}_x,\vect{\sigma}_x,\vect{\mu}_y,\vect{\sigma}_y$, trained TCN-V1 parameters $\theta$
+\Ensure Predicted physical-scale cursor velocity $\hat{\vect{y}}_t$
+\State Construct $\vect{X}_t=[\vect{x}_{t-L+1},\ldots,\vect{x}_t]$
+\State Normalize inputs: $\tilde{\vect{X}}_t=(\vect{X}_t-\vect{\mu}_x)/(\vect{\sigma}_x+\epsilon)$
+\State Project channel features to the hidden feature space
+\For{$d\in\{1,2,4,8,16\}$}
+    \State Apply the causal convolution with kernel size 3 and dilation $d$
+    \State Apply the configured nonlinearity
+\EndFor
+\State Obtain the final time-step representation and apply the two-output linear head
+\State Invert target scaling: $\hat{\vect{y}}_t=\hat{\tilde{\vect{y}}}_t\odot\vect{\sigma}_y+\vect{\mu}_y$
+\State \Return $\hat{\vect{y}}_t$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Performance metrics}
+
+Metrics were calculated on the held-out test partition for each session. For target axis $a\in\{x,y\}$ with true values $y_{i,a}$ and predictions $\hat y_{i,a}$, Pearson correlation is
+\begin{equation}
+ r_a=\frac{\sum_i(y_{i,a}-\bar y_a)(\hat y_{i,a}-\bar{\hat y}_a)}{\sqrt{\sum_i(y_{i,a}-\bar y_a)^2\sum_i(\hat y_{i,a}-\bar{\hat y}_a)^2}},
+ \label{eq:pearson}
+\end{equation}
+with undefined values retained as N/A if either series has zero variance. Coefficient of determination, root mean squared error, and mean absolute error are
+\begin{align}
+ R^2 &=1-\frac{\sum_i(y_i-\hat y_i)^2}{\sum_i(y_i-\bar y)^2},\label{eq:r2}\\
+ \mathrm{RMSE}&=\sqrt{\frac{1}{N}\sum_{i=1}^{N}(y_i-\hat y_i)^2},\label{eq:rmse}\\
+ \mathrm{MAE}&=\frac{1}{N}\sum_{i=1}^{N}|y_i-\hat y_i|.\label{eq:mae}
+\end{align}
+Pearson $r$ and $R^2$ describe different aspects of agreement: correlation measures linear association, whereas $R^2$ compares squared prediction error to the variance of the observed targets. The lag-one target autocorrelation was also calculated as a diagnostic because highly autocorrelated targets can make persistence-like predictions appear strong. Raw RMSE and MAE are reported at session level; because a final source-metadata audit did not yet establish fully traceable and uniform physical-unit conversions for every session, pooled raw-error values are treated as descriptive rather than as direct cross-session physical-unit rankings.
+
+\subsection{Temporal-context and channel-reduction ablations}
+
+The temporal-context experiment evaluated window lengths of 16, 32, and 64 bins (0.32, 0.64, and 1.28 s at 50 Hz) for each of the 13 sessions, giving 39 session--condition runs. This isolates the effect of available causal history under the benchmark's session-wise evaluation structure.
+
+The channel-reduction experiment used 50\% and 25\% of the available neural channels. Three random subset seeds were evaluated for each session and reduction level, giving $13\times2\times3=78$ runs. The resulting spread captures sensitivity to the selected channel subset; it does not constitute an independent population sample. Both ablations are summarized at session/condition level rather than by treating individual overlapping windows as independent observations.
+
+\subsection{Complexity and CPU inference profiling}
+
+The model complexity comparison records the parameter count and available inference-latency measurements for the evaluated decoders. The deployment study compared PyTorch and ONNX Runtime under controlled local conditions, reporting model-only inference separately from the full model inference pipeline. The full pipeline includes input transformation, inference, and output transformation as represented by the benchmark harness.
+
+The local system was an Intel Core i3-1005G1 CPU (2 cores/4 threads) running Arch Linux, with no discrete NVIDIA GPU. TCN-V1 was exported to ONNX and used by a C++ streaming server. Golden input/output vectors were used to compare the C++ path with the Python reference. This comparison checks implementation consistency on the tested input representation; it does not independently validate the biological prediction quality of a repeated stream replay.
+
+\subsection{Streaming protocol and acceptance criteria}
+
+The streaming benchmark replayed neural input windows through a same-host UDP sender and C++ inference server at a nominal 50 Hz schedule. The protocol used an explicit seed/readiness handshake before measured samples. Each output was associated with a sequence index and timing record. Acceptance checks covered (i) output count, (ii) sequence order, (iii) duplicate or missing indices, (iv) inference and end-to-end latency, and (v) deadlines relative to the 20 ms sampling interval. The stream test is a software-and-systems replay, not a live closed-loop neuroprosthetic evaluation.
+
+\begin{algorithm}[htbp]
+\caption{Sequence-integrity and deadline audit of the CPU streaming replay}
+\label{alg:stream}
+\begin{algorithmic}[1]
+\Require Exported model, normalization statistics, golden vectors, stream server, $N=30{,}000$ scheduled samples, deadline $D=20$ ms
+\Ensure Stream log and integrity/latency summary
+\State Start the server and wait for a valid readiness/seed acknowledgement
+\For{$i=1$ to $N$}
+    \State Send sample $i$ according to the configured nominal 50 Hz schedule
+    \State Receive the inference output and record sequence index and timestamps
+    \State Compute inference and send-to-completion latency for sample $i$
+\EndFor
+\State Check that exactly $N$ outputs were recorded
+\State Check monotonically ordered sequence indices, zero gaps, and zero duplicates
+\State Count deadline misses where end-to-end latency exceeds $D$
+\State Compare C++ outputs with the Python reference using maximum absolute error and RMSE
+\State \Return integrity report, latency percentiles, and numerical parity statistics
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Use of generative AI in manuscript preparation}
+During manuscript preparation, ChatGPT (OpenAI; GPT-6, accessed through the ChatGPT web interface) was used to assist with the initial organization and drafting of manuscript text based on the author's project notes and reported experimental outputs. It was not used to generate experimental observations or to calculate the benchmark metrics reported in this study. The author is responsible for verifying the scientific claims, citations, equations, and final manuscript content.
+
+\subsection{Reproducibility and statistical unit}
+
+Benchmark conditions, output tables, plots, predictions, training histories, runtime logs, the environment/configuration record, and the deployment manifest were retained as project artifacts. The primary decoder comparison contains 13 session-level results for each of the nine model types. Because individual temporal windows within a session overlap and are autocorrelated, they are not treated as independent replicates for across-session claims. The main benchmark is descriptive and emphasizes per-session distributions and between-session variability. Methodological work on neural time-series inference highlights the need to align the statistical test with the data structure; lessons from EEG/MEG permutation testing are relevant in principle, although no window-level hypothesis test is used here. Likewise, classification chance-level analyses are not transferred to this continuous regression task \cite{Maris2007,Combrisson2015}. No claim of cross-session or cross-subject generalization is made.
+
+\section{Results}
+
+\subsection{Dataset coverage and experiment completion}
+
+All 13 recording sessions were included in the primary benchmark, and all nine model types were represented, resulting in 117 session--decoder runs. The completed ablation bundle contained a further 39 temporal-context conditions and 78 channel-subset conditions, with no reported ablation failures in the final run summary. The session counts and channel configurations are listed in Table~1; the experiment structure is summarized in Figure~\ref{fig:workflow}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figure_00_architecture.pdf}
+\caption{Overall research workflow, from the DANDI 000404 session data through causal window construction, decoder benchmarking, held-out evaluation, ablation analysis, and CPU streaming replay. Model fitting remains session-specific because channel identities and counts vary across sessions.}
+\label{fig:workflow}
+\end{figure}
+
+\subsection{Session-resolved decoder performance}
+
+Figure~\ref{fig:modelperf} summarizes the distribution of test-set $R^2$ across recording sessions for all nine decoders. The results show clear session heterogeneity: a decoder's measured performance depends on the recorded session, and the distributions overlap across model families. Figure~\ref{fig:heatmap} gives the per-session matrix, making the differences between monk\_g and monk\_j recordings visible without collapsing the data into a single pooled number. These patterns support reporting the full session-level distribution alongside any overall summary.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figure_02_model_performance.pdf}
+\caption{Held-out test-set coefficient of determination ($R^2$) across the 13 recording sessions for the nine candidate decoders. Points represent session-level results. The figure emphasizes between-session variation as well as differences among model families.}
+\label{fig:modelperf}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figure_03_session_model_heatmap.pdf}
+\caption{Session-wise $R^2$ matrix for each decoder. Each row represents one recording session and each column one model. The matrix exposes the session dependence that can be obscured by a single aggregate decoder score.}
+\label{fig:heatmap}
+\end{figure}
+
+\input{paper_artifacts/tables/table_02_decoder_performance.tex}
+
+\subsection{Axis-specific correlation and the Mean Velocity reference}
+
+The axis-specific comparison is shown in Figure~\ref{fig:axis} and summarized in Table~3. Across the nonconstant decoders, $x$- and $y$-axis correlations are of broadly similar magnitude in the displayed aggregate comparison, while individual session results vary. This is useful for assessing whether apparent overall quality is driven by one cursor axis.
+
+The Mean Velocity model appears at the baseline position because it was evaluated, but its Pearson coefficient is undefined: a constant prediction has zero variance. The correct representation for that metric is N/A. Its $R^2$, RMSE, and MAE values remain valid and are retained in the corresponding metrics tables. In Figure~\ref{fig:modelperf}, the baseline's $R^2$ values lie around zero or below it, which is consistent with a constant predictor that provides little explained variation on the held-out test trials. These values are not evidence of a missing run; they quantify the reference model's limited ability to track time-varying cursor velocity.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figure_05_axis_specific_performance.pdf}
+\caption{Axis-specific Pearson correlation for cursor $x$ and $y$ velocity. Bars and error bars show the summary reported by the benchmark, while session/run results are retained in the underlying tables. Mean Velocity is shown as N/A for Pearson $r$ because its prediction has zero variance.}
+\label{fig:axis}
+\end{figure}
+
+\input{paper_artifacts/tables/table_03_axis_metrics.tex}
+
+\subsection{Accuracy--complexity trade-off}
+
+Figure~\ref{fig:tradeoff} and Table~4 combine predictive performance with model complexity and inference cost. This joint view is necessary because a model with competitive predictive metrics may impose a different runtime or parameter cost than a linear or recurrent baseline. The deployment choice is therefore interpreted as a trade-off for this session and implementation, rather than a universal ranking of model classes.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figure_04_accuracy_complexity_tradeoff.pdf}
+\caption{Predictive performance versus model complexity and deployment cost. Each model is represented using the metrics recorded in the benchmark artifacts; session variability should be considered alongside the summary position.}
+\label{fig:tradeoff}
+\end{figure}
+
+\input{paper_artifacts/tables/table_04_complexity_tradeoff.tex}
+
+\subsection{Temporal-context ablation}
+
+Figure~\ref{fig:context} and Table~5 compare 16-, 32-, and 64-bin input contexts. The ablation spans 13 sessions and three context lengths, for 39 session--condition runs. This analysis addresses whether shorter history can preserve predictive behaviour while lowering input and computation requirements. The observed effects should be interpreted session by session: the same history length need not be optimal for every recording, and the results do not imply a single context length will generalize to unseen sessions.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figure_06_temporal_context_ablation.pdf}
+\caption{Temporal-context ablation for 16, 32, and 64 causal bins, corresponding to 0.32, 0.64, and 1.28 s at 50 Hz. Results are evaluated separately for each session and summarized across the completed ablation conditions.}
+\label{fig:context}
+\end{figure}
+
+\input{paper_artifacts/tables/table_05_temporal_context.tex}
+
+\subsection{Channel-reduction ablation}
+
+Figure~\ref{fig:channels} and Table~6 summarize performance when 50\% or 25\% of the available channels are retained. Three random subset seeds were evaluated per session and reduction level, yielding 78 runs. The repeated subset seeds characterize sensitivity to channel selection under each recording configuration; they should not be counted as 78 independent recording sessions. The findings offer a practical view of the trade-off between channel availability and decoder performance and can inform later hardware-constrained studies.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figure_07_channel_reduction.pdf}
+\caption{Channel-reduction results for 50\% and 25\% channel subsets. Each condition is assessed within the original session, with three subset seeds per reduction level to characterize subset-selection variability.}
+\label{fig:channels}
+\end{figure}
+
+\input{paper_artifacts/tables/table_06_channel_reduction.tex}
+
+\subsection{CPU inference latency}
+
+Figure~\ref{fig:latency} and Table~7 compare local PyTorch and ONNX Runtime inference. In the controlled model-only measurement, ONNX Runtime achieved a median latency of 219.80~\(\mu\)s and a 99th-percentile latency of 383.22~\(\mu\)s, compared with 1294.18~\(\mu\)s and 2626.48~\(\mu\)s for PyTorch. For the full inference pipeline, ONNX Runtime achieved a median of 292.08~\(\mu\)s and a 99th percentile of 814.52~\(\mu\)s, compared with 1335.03~\(\mu\)s and 2949.15~\(\mu\)s for PyTorch. These measurements indicate that the exported deployment path substantially reduced inference latency on the tested CPU, while showing why model-only and full-pipeline timings should be reported separately.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figure_08_deployment_latency.pdf}
+\caption{Deployment latency measurements for the local CPU inference implementations. Model-only timing is distinguished from end-to-end local inference-pipeline timing; both are software benchmark results for the tested machine.}
+\label{fig:latency}
+\end{figure}
+
+\input{paper_artifacts/tables/table_07_cpu_runtime.tex}
+
+\subsection{Streaming validation}
+
+The full stream replay processed 30,000 scheduled input cycles and recorded 30,000 outputs in the expected order. The sequence audit found no gaps or duplicates. Inference latency was 710.94~\(\mu\)s at the median and 1257.82~\(\mu\)s at the 99th percentile; send-to-completion latency was 902.71~\(\mu\)s at the median and 1595.82~\(\mu\)s at the 99th percentile. The maximum observed send-to-completion latency was 6286.16~\(\mu\)s, and no cycle exceeded the 20 ms sampling deadline. The measured average over the complete replay was 48.32 inferences per second, which includes protocol/reset overhead and should not be represented as exactly 50 inferences per second.
+
+Numerical parity checks between the C++ path and its Python reference gave a maximum absolute error of $2.28\times10^{-8}$ and an RMSE of $3.67\times10^{-9}$ for the tested golden vectors. These results establish strong implementation agreement for the exported model and the tested preprocessing path. They do not independently measure accuracy on fresh biological observations, because the stream is a controlled replay of recorded data and includes repeated windows.
+
+\input{paper_artifacts/tables/table_08_streaming_validation.tex}
+
+\section{Discussion}
+
+\subsection{What the benchmark establishes}
+
+This study combines a session-resolved decoder comparison with targeted ablations and a deployment-oriented CPU evaluation. The main finding is methodological: predictive quality, temporal context, channel availability, and inference latency can be measured within one reproducible workflow, but performance should remain attached to the session and preprocessing configuration from which it was obtained. The per-session matrix is therefore at least as important as a mean or median across the full dataset.
+
+The results also demonstrate that causal TCN-V1 can be exported to ONNX and run through a C++ CPU streaming path with sub-millisecond median pipeline latency on the tested laptop. In the 30,000-cycle replay, the observed 99th-percentile send-to-completion latency remained well below the 20 ms bin interval. This is evidence of software-level feasibility for the specified input shape, model, runtime, and hardware. It motivates follow-up testing with live acquisition and additional compute platforms, rather than implying readiness for an implanted or clinical system.
+
+\subsection{Interpreting the Mean Velocity baseline}
+
+The Mean Velocity decoder is an intentionally simple reference model. It learns only the average training-set target for each axis and emits that same pair at every test time step. A constant prediction cannot co-vary with the changes in the true cursor-velocity trace, so Pearson $r$ is undefined. Assigning it a numerical correlation of zero would conflate a mathematical undefined value with an observed zero association; N/A is the correct display convention. Its $R^2$ may be near zero or negative because the held-out prediction errors explain little or none of the test-target variance relative to a test-mean reference. RMSE and MAE remain valid and provide an error floor against which the learned models can be compared. Reporting this baseline explicitly makes the benchmark easier to interpret.
+
+\subsection{Why causal convolutions are useful for streaming}
+
+Causal convolution restricts each output to information available at the current time and earlier times. Dilations expand the temporal context without requiring a recurrent update at every layer, while the fixed-size input window and direct two-dimensional output head keep the interface straightforward. These characteristics make a TCN a reasonable deployment candidate when the input cadence and deadline are known in advance. However, the present results do not establish that a TCN is universally more accurate than recurrent or attention-based decoders; the session-level benchmark shows that performance is data- and session-dependent.
+
+\subsection{Temporal context and channel availability}
+
+The context and channel ablations address two practical design questions. A shorter history can reduce per-sample data movement and may reduce computation, but it also limits temporal evidence. Channel reduction can lower acquisition and inference demands, yet the consequence depends on which channels remain and on the underlying session. For that reason, the three subset seeds should be read as sensitivity analyses within each session. They do not substitute for an independent cohort or a prospectively designed electrode-selection study.
+
+\subsection{Metric interpretation and target units}
+
+Pearson $r$ and $R^2$ are useful for session-wise shape/variance assessment, but neither alone is a full description of continuous kinematic decoding. Correlation can be high when amplitude calibration is imperfect, and $R^2$ depends on the variance of the test targets. RMSE and MAE add error-scale information, but those values are only physically comparable across sessions when target units and the preprocessing conversion are confirmed to be consistent. In the current local audit, metric arithmetic was checked against saved predictions, while the raw-NWB directory was not resolved by the audit script. Therefore, the current manuscript reports raw error statistics as session-level, descriptive results and does not make a pooled physical-unit superiority claim. Before final submission, the original NWB target-series metadata and conversion path should be archived alongside the preprocessing specification.
+
+\subsection{Reproducibility and deployment scope}
+
+The benchmark uses an explicit trial-level split, train-only normalization, causal windows, session-specific fitting, saved prediction outputs, and a logged streaming protocol. Together these practices make it possible to audit data separation, metric calculation, and software execution separately. The C++ parity test verifies that the implementation follows the Python reference for the tested vectors; the latency experiment verifies the timing behavior of the local pipeline; and the benchmark verifies predictive quality on held-out trials. These are distinct types of evidence and are intentionally not combined into a single claim of system-level clinical performance.
+
+\section{Limitations and Future Work}
+
+Several boundaries should guide interpretation. First, models were fitted independently within 13 sessions; the experiments do not demonstrate cross-session or cross-subject generalization. Second, the data come from a single public animal dataset. Validation on an external dataset and on independently acquired sessions is a necessary next step. Third, the streaming experiment replays recorded data through a same-host UDP arrangement; it is not a hardware-in-the-loop test of a neural acquisition device, and it does not evaluate closed-loop control or user adaptation. Fourth, results depend on the saved data-processing and model configurations, and the manuscript should retain those configurations together with source predictions and runtime logs. Finally, native target units and all conversions need to be traceable from the source NWB series to the final velocity arrays before raw RMSE/MAE are compared across sessions as physical quantities. These next steps define a clear path toward external reproducibility and real acquisition-system evaluation.
+
+\section{Conclusions}
+
+A session-resolved benchmark of nine continuous intracortical kinematic decoders was completed across 13 DANDI 000404 sessions, together with temporal-context and channel-reduction ablations. Causal TCN-V1 was exported to ONNX and exercised in a C++ CPU streaming implementation. On the tested laptop, the ONNX full inference pipeline achieved a median latency of 0.292 ms and a 99th-percentile latency of 0.815 ms, while a 30,000-cycle replay returned all outputs in sequence and recorded no 20 ms deadline misses. The study supports the practical value of evaluating predictive performance, ablation sensitivity, runtime latency, and stream integrity together. The next evaluation stage should confirm target-unit provenance, repeat the benchmark on an external dataset, and assess live acquisition and closed-loop operation before any clinical or implant-level interpretation.
+
+\authorcontributions{Conceptualization, methodology, software, validation, formal analysis, investigation, data curation, visualization, writing---original draft preparation, and writing---review and editing, K.K.K.J. The author has read and agreed to the published version of the manuscript.}
+
+\funding{This research received no external funding.}
+
+\institutionalreview{Not applicable. This study used previously collected, publicly available data and involved no new experiments on humans or animals by the authors.}
+
+\informedconsent{Not applicable.}
+
+\dataavailability{The source dataset is publicly available through the DANDI Archive as Dandiset 000404, ``Monkey 2D Cursor BMI'' (\url{https://dandiarchive.org/dandiset/000404/0.230605.2024}). Derived experiment outputs and analysis artifacts are maintained by the authors and can be made available upon reasonable request.}
+
+\acknowledgments{The author thanks the original dataset contributors and the DANDI Archive for making the neural and behavioral recordings available for reproducible research. During manuscript preparation, ChatGPT (OpenAI; GPT-6) was used to assist with initial drafting and organization of text from the author's notes and reported results. The author reviewed and edited the draft and takes full responsibility for the content of the publication.}
+
+\conflictsofinterest{The author declares no conflict of interest.}
+
+\abbreviations{Abbreviations}{The following abbreviations are used in this manuscript:\\
+\noindent\begin{tabular}{@{}ll@{}}
+BCI & Brain--computer interface\\
+CPU & Central processing unit\\
+GRU & Gated recurrent unit\\
+LSTM & Long short-term memory\\
+MAE & Mean absolute error\\
+MLP & Multilayer perceptron\\
+NWB & Neurodata Without Borders\\
+ONNX & Open Neural Network Exchange\\
+RMSE & Root mean squared error\\
+TCN & Temporal convolutional network\\
+UDP & User Datagram Protocol
+\end{tabular}}
+
+\begin{adjustwidth}{-\extralength}{0cm}
+\reftitle{References}
+\begin{thebibliography}{999}
+\bibitem{Carmena2003} Carmena, J.M.; Lebedev, M.A.; Crist, R.E.; O'Doherty, J.E.; Santucci, D.M.; Dimitrov, D.F.; Patil, P.G.; Henriquez, C.S.; Nicolelis, M.A.L. Learning to control a brain--machine interface for reaching and grasping by primates. \textit{PLoS Biol.} \textbf{2003}, \textit{1}, e42. \href{https://doi.org/10.1371/journal.pbio.0000042}{https://doi.org/10.1371/journal.pbio.0000042}.
+
+\bibitem{Shenoy2013} Shenoy, K.V.; Sahani, M.; Churchland, M.M. Cortical control of arm movements: a dynamical systems perspective. \textit{Annu. Rev. Neurosci.} \textbf{2013}, \textit{36}, 337--359. \href{https://doi.org/10.1146/annurev-neuro-062111-150509}{https://doi.org/10.1146/annurev-neuro-062111-150509}.
+
+\bibitem{Sussillo2015} Sussillo, D.; Churchland, M.M.; Kaufman, M.T.; Shenoy, K.V. A neural network that finds a naturalistic solution for the production of muscle activity. \textit{Nat. Neurosci.} \textbf{2015}, \textit{18}, 1025--1033. \href{https://doi.org/10.1038/nn.4042}{https://doi.org/10.1038/nn.4042}.
+
+\bibitem{Pandarinath2018} Pandarinath, C.; O'Shea, D.J.; Collins, J.; Jozefowicz, R.; Stavisky, S.D.; Kao, J.C.; Trautmann, E.M.; Kaufman, M.T.; Ryu, S.I.; Hochberg, L.R.; et al. Inferring single-trial neural population dynamics using sequential auto-encoders. \textit{Nat. Methods} \textbf{2018}, \textit{15}, 805--815. \href{https://doi.org/10.1038/s41592-018-0109-9}{https://doi.org/10.1038/s41592-018-0109-9}.
+
+\bibitem{Abbaspourazad2021} Abbaspourazad, H.; Choudhury, M.; Wong, Y.T.; Pesaran, B.; Shanechi, M.M. Multiscale low-dimensional motor cortical state dynamics predict naturalistic reach-and-grasp behavior. \textit{Nat. Commun.} \textbf{2021}, \textit{12}, 607. \href{https://doi.org/10.1038/s41467-020-20197-x}{https://doi.org/10.1038/s41467-020-20197-x}.
+
+\bibitem{Hochberg2012} Hochberg, L.R.; Bacher, D.; Jarosiewicz, B.; Masse, N.Y.; Simeral, J.D.; Vogel, J.; Haddadin, S.; Liu, J.; Cash, S.S.; van der Smagt, P.; Donoghue, J.P. Reach and grasp by people with tetraplegia using a neurally controlled robotic arm. \textit{Nature} \textbf{2012}, \textit{485}, 372--375. \href{https://doi.org/10.1038/nature11076}{https://doi.org/10.1038/nature11076}.
+
+\bibitem{Athalye2023} Athalye, V.R.; Khanna, P.; Gowda, S.; Orsborn, A.L.; Costa, R.M.; Carmena, J.M. Invariant neural dynamics drive commands to control different movements. \textit{Curr. Biol.} \textbf{2023}, \textit{33}, 2962--2976.e15. \href{https://doi.org/10.1016/j.cub.2023.06.027}{https://doi.org/10.1016/j.cub.2023.06.027}.
+
+\bibitem{Truccolo2010} Truccolo, W.; Hochberg, L.R.; Donoghue, J.P. Collective dynamics in human and monkey sensorimotor cortex: predicting single neuron spikes. \textit{Nat. Neurosci.} \textbf{2010}, \textit{13}, 105--111. \href{https://doi.org/10.1038/nn.2455}{https://doi.org/10.1038/nn.2455}.
+
+\bibitem{Taylor2002} Taylor, D.M.; Tillery, S.I.H.; Schwartz, A.B. Direct cortical control of 3D neuroprosthetic devices. \textit{Science} \textbf{2002}, \textit{296}, 1829--1832. \href{https://doi.org/10.1126/science.1070291}{https://doi.org/10.1126/science.1070291}.
+
+\bibitem{Serruya2002} Serruya, M.D.; Hatsopoulos, N.G.; Paninski, L.; Fellows, M.R.; Donoghue, J.P. Instant neural control of a movement signal. \textit{Nature} \textbf{2002}, \textit{416}, 141--142. \href{https://doi.org/10.1038/416141a}{https://doi.org/10.1038/416141a}.
+
+\bibitem{ODoherty2011} O'Doherty, J.E.; Lebedev, M.A.; Ifft, P.J.; Zhuang, K.Z.; Shokur, S.; Bleuler, H.; Nicolelis, M.A.L. Active tactile exploration using a brain--machine--brain interface. \textit{Nature} \textbf{2011}, \textit{479}, 228--231. \href{https://doi.org/10.1038/nature10489}{https://doi.org/10.1038/nature10489}.
+
+\bibitem{Kaufman2014} Kaufman, M.T.; Churchland, M.M.; Ryu, S.I.; Shenoy, K.V. Cortical activity in the null space: permitting preparation without movement. \textit{Nat. Neurosci.} \textbf{2014}, \textit{17}, 440--448. \href{https://doi.org/10.1038/nn.3643}{https://doi.org/10.1038/nn.3643}.
+
+\bibitem{Perich2018} Perich, M.G.; Gallego, J.A.; Miller, L.E. A neural population mechanism for rapid learning. \textit{Neuron} \textbf{2018}, \textit{100}, 964--976.e7. \href{https://doi.org/10.1016/j.neuron.2018.09.030}{https://doi.org/10.1016/j.neuron.2018.09.030}.
+
+\bibitem{Gallego2020} Gallego, J.A.; Perich, M.G.; Chowdhury, R.H.; Solla, S.A.; Miller, L.E. Long-term stability of cortical population dynamics underlying consistent behavior. \textit{Nat. Neurosci.} \textbf{2020}, \textit{23}, 260--270. \href{https://doi.org/10.1038/s41593-019-0555-4}{https://doi.org/10.1038/s41593-019-0555-4}.
+
+\bibitem{Georgopoulos1982} Georgopoulos, A.P.; Kalaska, J.F.; Caminiti, R.; Massey, J.T. On the relations between the direction of two-dimensional arm movements and cell discharge in primate motor cortex. \textit{J. Neurosci.} \textbf{1982}, \textit{2}, 1527--1537. \href{https://doi.org/10.1523/JNEUROSCI.02-11-01527.1982}{https://doi.org/10.1523/JNEUROSCI.02-11-01527.1982}.
+
+\bibitem{Wu2006} Wu, W.; Gao, Y.; Bienenstock, E.; Donoghue, J.P.; Black, M.J. Bayesian population decoding of motor cortical activity using a Kalman filter. \textit{Neural Comput.} \textbf{2006}, \textit{18}, 80--118. \href{https://doi.org/10.1162/089976606774841585}{https://doi.org/10.1162/089976606774841585}.
+
+\bibitem{Schalk2004} Schalk, G.; McFarland, D.J.; Hinterberger, T.; Birbaumer, N.; Wolpaw, J.R. BCI2000: a general-purpose brain--computer interface (BCI) system. \textit{IEEE Trans. Biomed. Eng.} \textbf{2004}, \textit{51}, 1034--1043. \href{https://doi.org/10.1109/TBME.2004.827072}{https://doi.org/10.1109/TBME.2004.827072}.
+
+\bibitem{Sellers2010} Sellers, E.W.; Vaughan, T.M.; Wolpaw, J.R. A brain--computer interface for long-term independent home use. \textit{Amyotroph. Lateral Scler.} \textbf{2010}, \textit{11}, 449--455. \href{https://doi.org/10.3109/17482961003777470}{https://doi.org/10.3109/17482961003777470}.
+
+\bibitem{McFarland2011} McFarland, D.J.; Wolpaw, J.R. Brain--computer interfaces for communication and control. \textit{Commun. ACM} \textbf{2011}, \textit{54}, 60--66. \href{https://doi.org/10.1145/1941487.1941506}{https://doi.org/10.1145/1941487.1941506}.
+
+\bibitem{Maris2007} Maris, E.; Oostenveld, R. Nonparametric statistical testing of EEG- and MEG-data. \textit{J. Neurosci. Methods} \textbf{2007}, \textit{164}, 177--190. \href{https://doi.org/10.1016/j.jneumeth.2007.03.024}{https://doi.org/10.1016/j.jneumeth.2007.03.024}.
+
+\bibitem{Combrisson2015} Combrisson, E.; Jerbi, K. Exceeding chance level by chance: the caveat of theoretical chance levels in brain signal classification and statistical assessment of decoding accuracy. \textit{J. Neurosci. Methods} \textbf{2015}, \textit{250}, 126--136. \href{https://doi.org/10.1016/j.jneumeth.2015.01.010}{https://doi.org/10.1016/j.jneumeth.2015.01.010}.
+
+\bibitem{Schalk2008} Schalk, G.; Miller, K.J.; Anderson, N.R.; Wilson, J.A.; Smyth, M.D.; Ojemann, J.G.; Moran, D.W.; Wolpaw, J.R.; Leuthardt, E.C. Two-dimensional movement control using electrocorticographic signals in humans. \textit{J. Neural Eng.} \textbf{2008}, \textit{5}, 75--84. \href{https://doi.org/10.1088/1741-2560/5/1/008}{https://doi.org/10.1088/1741-2560/5/1/008}.
+
+\bibitem{Sellers2006} Sellers, E.W.; Donchin, E. A P300-based brain--computer interface: initial tests by ALS patients. \textit{Clin. Neurophysiol.} \textbf{2006}, \textit{117}, 538--548. \href{https://doi.org/10.1016/j.clinph.2005.06.027}{https://doi.org/10.1016/j.clinph.2005.06.027}.
+
+\bibitem{Lebedev2006} Lebedev, M.A.; Nicolelis, M.A.L. Brain--machine interfaces: past, present and future. \textit{Trends Neurosci.} \textbf{2006}, \textit{29}, 536--546. \href{https://doi.org/10.1016/j.tins.2006.07.004}{https://doi.org/10.1016/j.tins.2006.07.004}.
+
+\bibitem{Hochberg2006} Hochberg, L.R.; Serruya, M.D.; Friehs, G.M.; Mukand, J.A.; Saleh, M.; Caplan, A.H.; Branner, A.; Chen, D.; Penn, R.D.; Donoghue, J.P. Neuronal ensemble control of prosthetic devices by a human with tetraplegia. \textit{Nature} \textbf{2006}, \textit{442}, 164--171. \href{https://doi.org/10.1038/nature04970}{https://doi.org/10.1038/nature04970}.
+
+\bibitem{Wessberg2000} Wessberg, J.; Stambaugh, C.R.; Kralik, J.D.; Beck, P.D.; Laubach, M.; Chapin, J.K.; Kim, J.; Biggs, S.J.; Srinivasan, M.A.; Nicolelis, M.A.L. Real-time prediction of hand trajectory by ensembles of cortical neurons in primates. \textit{Nature} \textbf{2000}, \textit{408}, 361--365. \href{https://doi.org/10.1038/35042582}{https://doi.org/10.1038/35042582}.
+
+\bibitem{Nicolelis2009} Nicolelis, M.A.L.; Lebedev, M.A. Principles of neural ensemble physiology underlying the operation of brain--machine interfaces. \textit{Nat. Rev. Neurosci.} \textbf{2009}, \textit{10}, 530--540. \href{https://doi.org/10.1038/nrn2653}{https://doi.org/10.1038/nrn2653}.
+
+\bibitem{Willett2023Speech} Willett, F.R.; Kunz, E.M.; Fan, C.; Avansino, D.T.; Wilson, G.H.; Choi, E.Y.; Kamdar, F.; Glasser, M.F.; Hochberg, L.R.; Druckmann, S.; Shenoy, K.V.; Henderson, J.M. A high-performance speech neuroprosthesis. \textit{Nature} \textbf{2023}, \textit{620}, 1031--1036. \href{https://doi.org/10.1038/s41586-023-06377-x}{https://doi.org/10.1038/s41586-023-06377-x}.
+
+\bibitem{Makin2020} Makin, J.G.; Moses, D.A.; Chang, E.F. Machine translation of cortical activity to text with an encoder--decoder framework. \textit{Nat. Neurosci.} \textbf{2020}, \textit{23}, 575--582. \href{https://doi.org/10.1038/s41593-020-0608-8}{https://doi.org/10.1038/s41593-020-0608-8}.
+
+\bibitem{Willett2021} Willett, F.R.; Avansino, D.T.; Hochberg, L.R.; Henderson, J.M.; Shenoy, K.V. High-performance brain-to-text communication via handwriting. \textit{Nature} \textbf{2021}, \textit{593}, 249--254. \href{https://doi.org/10.1038/s41586-021-03506-2}{https://doi.org/10.1038/s41586-021-03506-2}.
+
+\bibitem{Flesher2016} Flesher, S.N.; Collinger, J.L.; Foldes, S.T.; Weiss, J.M.; Downey, J.E.; Tyler-Kabara, E.C.; Bensmaia, S.J.; Schwartz, A.B.; Boninger, M.L.; Gaunt, R.A. Intracortical microstimulation of human somatosensory cortex. \textit{Sci. Transl. Med.} \textbf{2016}, \textit{8}, 361ra141. \href{https://doi.org/10.1126/scitranslmed.aaf8083}{https://doi.org/10.1126/scitranslmed.aaf8083}.
+
+\bibitem{Donoghue2008} Donoghue, J.P. Bridging the brain to the world: a perspective on neural interface systems. \textit{Neuron} \textbf{2008}, \textit{60}, 511--521. \href{https://doi.org/10.1016/j.neuron.2008.10.037}{https://doi.org/10.1016/j.neuron.2008.10.037}.
+
+\bibitem{Birbaumer1999} Birbaumer, N.; Ghanayim, N.; Hinterberger, T.; Iversen, I.; Kotchoubey, B.; K\"ubler, A.; Perelmouter, J.; Taub, E.; Flor, H. A spelling device for the paralysed. \textit{Nature} \textbf{1999}, \textit{398}, 297--298. \href{https://doi.org/10.1038/18581}{https://doi.org/10.1038/18581}.
+
+\bibitem{Paninski2004} Paninski, L.; Fellows, M.R.; Hatsopoulos, N.G.; Donoghue, J.P. Spatiotemporal tuning of motor cortical neurons for hand position and velocity. \textit{J. Neurophysiol.} \textbf{2004}, \textit{91}, 515--532. \href{https://doi.org/10.1152/jn.00587.2002}{https://doi.org/10.1152/jn.00587.2002}.
+
+\bibitem{Daly2008} Daly, J.J.; Wolpaw, J.R. Brain--computer interfaces in neurological rehabilitation. \textit{Lancet Neurol.} \textbf{2008}, \textit{7}, 1032--1043. \href{https://doi.org/10.1016/S1474-4422(08)70223-0}{https://doi.org/10.1016/S1474-4422(08)70223-0}.
+
+\bibitem{DANDI404} DANDI Archive. Monkey 2D Cursor BMI, Dandiset 000404, version 0.230605.2024. DOI: 10.48324/dandi.000404/0.230605.2024. Available online: \url{https://dandiarchive.org/dandiset/000404/0.230605.2024} (accessed on 12 October 2026).
+
+\bibitem{Bai2018} Bai, S.; Kolter, J.Z.; Koltun, V. An Empirical Evaluation of Generic Convolutional and Recurrent Networks for Sequence Modeling. arXiv 2018, arXiv:1803.01271. \href{https://doi.org/10.48550/arXiv.1803.01271}{https://doi.org/10.48550/arXiv.1803.01271}.
+
+\bibitem{Hochreiter1997} Hochreiter, S.; Schmidhuber, J. Long Short-Term Memory. \textit{Neural Comput.} \textbf{1997}, \textit{9}, 1735--1780. \href{https://doi.org/10.1162/neco.1997.9.8.1735}{https://doi.org/10.1162/neco.1997.9.8.1735}.
+
+\bibitem{Cho2014} Cho, K.; van Merri\"enboer, B.; Gulcehre, C.; Bahdanau, D.; Bougares, F.; Schwenk, H.; Bengio, Y. Learning Phrase Representations using RNN Encoder--Decoder for Statistical Machine Translation. In \textit{Proceedings of the 2014 Conference on Empirical Methods in Natural Language Processing}; Doha, Qatar, 25--29 October 2014; pp. 1724--1734. \href{https://doi.org/10.3115/v1/D14-1179}{https://doi.org/10.3115/v1/D14-1179}.
+
+\bibitem{Vaswani2017} Vaswani, A.; Shazeer, N.; Parmar, N.; Uszkoreit, J.; Jones, L.; Gomez, A.N.; Kaiser, L.; Polosukhin, I. Attention Is All You Need. In \textit{Advances in Neural Information Processing Systems}; 2017; Volume 30.
+
+\bibitem{Hoerl1970} Hoerl, A.E.; Kennard, R.W. Ridge Regression: Biased Estimation for Nonorthogonal Problems. \textit{Technometrics} \textbf{1970}, \textit{12}, 55--67. \href{https://doi.org/10.1080/00401706.1970.10488634}{https://doi.org/10.1080/00401706.1970.10488634}.
+
+\bibitem{Rubel2022} R\"ubel, O.; Tritt, A.; Ly, R.; Dichter, B.K.; Ghosh, S.; Niu, L.; Baker, P.; Wardan, H.; O'Brien, M.; Niknami, M.; et al. The Neurodata Without Borders ecosystem for neurophysiological data science. \textit{eLife} \textbf{2022}, \textit{11}, e78362. \href{https://doi.org/10.7554/eLife.78362}{https://doi.org/10.7554/eLife.78362}.
+\end{thebibliography}
+\PublishersNote{}
+\end{adjustwidth}
+
+\end{document}

@@ -1,0 +1,353 @@
+
+### scripts/further_research_experiments.py
+5: # SELF-CONTAINED: all imports/configuration/discovery/training/metrics/export
+10: # This notebook does NOT rerun the old 117-model benchmark. It trains the
+34: SEED = 42
+41: CHANNEL_SUBSET_SEEDS = [42, 43, 44]  # subset variability; train seed remains fixed
+42: TRAIN_SEED = 42
+43: MAX_EPOCHS = 15
+44: PATIENCE = 3
+46: BATCH_SIZE = 256
+47: LEARNING_RATE = 1e-3
+48: WEIGHT_DECAY = 1e-4
+50: DROPOUT = 0.10
+52: KERNEL_SIZE = 3
+55: RUN_TRAINED_ABLATIONS = True
+82: 'X_train.npy','X_val.npy','X_test.npy','Y_train.npy','Y_val.npy','Y_test.npy',
+83: 'neural_mu.npy','neural_sigma.npy','velocity_mu.npy','velocity_sigma.npy',
+84: 'metadata_train.csv','metadata_val.csv','metadata_test.csv'
+89: def set_seed(seed=SEED):
+90: random.seed(seed); np.random.seed(seed); torch.manual_seed(seed)
+91: if torch.cuda.is_available(): torch.cuda.manual_seed_all(seed)
+122: for x in c.rglob('X_train.npy'):
+128: for x in base.rglob('X_train.npy'):
+146: for x in Path(artifact_root).rglob('X_train.npy'):
+202: e=p-y; out={'n_test':int(len(y)), 'mse_all':float(np.mean(e**2)), 'mae_all':float(np.mean(np.abs(e))), 'rmse_all':float(np.sqrt(np.mean(e**2))), 'bias_all':float(np.mean(e))}
+214: out['velocity_magnitude_mae']=float(np.mean(np.abs(mag_p-mag_y)))
+227: # Compute finite differences only within a trial. Never differentiate across trial boundaries.
+255: def summarize_ci(values, seed=42, reps=BOOTSTRAP_REPS):
+258: rng=np.random.default_rng(seed); boots=np.empty(reps,dtype=float)
+263: def paired_comparison(df, metric, condition_col, ref, candidate, group_cols=('subject','session'), seed=42):
+275: ci=summarize_ci(diff,seed=seed); rec['difference_ci95_low']=ci['ci95_low']; rec['difference_ci95_high']=ci['ci95_high']
+278: from scipy.stats import ttest_rel, wilcoxon
+280: rec['paired_t_p']=float(ttest_rel(both['candidate'],both['ref'],nan_policy='omit').pvalue)
+293: self.c1=nn.Conv1d(cin,cout,k,padding=p,dilation=d); self.ch1=Chomp1d(p); self.a1=nn.ReLU(); self.do1=nn.Dropout(drop)
+294: self.c2=nn.Conv1d(cout,cout,k,padding=p,dilation=d); self.ch2=Chomp1d(p); self.a2=nn.ReLU(); self.do2=nn.Dropout(drop)
+303: def __init__(self,n_channels,sizes=TCN_SIZES,k=KERNEL_SIZE,drop=DROPOUT):
+305: for i,cout in enumerate(sizes): layers.append(TemporalBlock(n_channels if i==0 else sizes[i-1],cout,k,2**i,drop))
+310: def __init__(self, X, Y, context, channels):
+311: self.X=X; self.Y=Y; self.context=int(context); self.channels=np.asarray(channels,dtype=np.int64)
+315: xx=np.asarray(self.X[i, -self.context:, :],dtype=np.float32)[:, self.channels]
+320: def make_loader(X,Y,context,channels,shuffle):
+321: ds=ArrayDataset(X,Y,context,channels)
+322: return DataLoader(ds,batch_size=BATCH_SIZE,shuffle=shuffle,num_workers=NUM_WORKERS,pin_memory=PIN_MEMORY,drop_last=False)
+335: if not ps: raise RuntimeError('Empty test/validation loader')
+339: def measure_forward_latency(model, context, n_channels, warmup=20, iters=100):
+341: model.eval(); x=torch.zeros((1,int(context),int(n_channels)),dtype=torch.float32,device=DEVICE); samples=[]
+356: return {'protocol':PROTOCOL,'context_bins':int(meta['context_bins']),'channel_fraction':float(meta['channel_fraction']),'subset_seed':meta.get('subset_seed'),'train_seed':int(TRAIN_SEED),'max_epochs':int(MAX_EPOCHS),'patience':int(PATIENCE),'batch_size':int(BATCH_SIZE),'sizes':list(TCN_SIZES),'kernel':int(KERNEL_SIZE),'dropout':float(DROPOUT)}
+359: def run_dir(session, context, fraction, subset_seed):
+360: ftag='all_channels' if fraction==1.0 else f'channels_{int(round(fraction*100)):02d}pct'
+361: stag='none' if subset_seed is None else f'subsetseed_{subset_seed}'
+365: def train_one(session, context_bins, channel_fraction=1.0, subset_seed=None):
+366: d=session['path']; runmeta={'subject':session['subject'],'session':session['session'],'context_bins':int(context_bins),'context_seconds':float(context_bins*BIN_SECONDS),'channel_fraction':float(channel_fraction),'subset_seed':subset_seed,'train_seed':TRAIN_SEED,'model':'TCN-V1','evaluation_protocol':PROTOCOL}
+367: rd=run_dir(session,context_bins,channel_fraction,subset_seed); rd.mkdir(parents=True,exist_ok=True)
+368: mp=rd/'metrics.json'; predp=OUTPUT_ROOT/'predictions'/f"{session['subject']}__{session['session']}__ctx{context_bins}__frac{int(round(channel_fraction*100))}__subset{subset_seed if subset_seed is not None else 'all'}.npz"
+376: set_seed(TRAIN_SEED)
+377: Xtr=np.load(d/'X_train.npy',mmap_mode='r'); Xv=np.load(d/'X_val.npy',mmap_mode='r'); Xt=np.load(d/'X_test.npy',mmap_mode='r')
+378: Ytr=np.load(d/'Y_train.npy',mmap_mode='r'); Yv=np.load(d/'Y_val.npy',mmap_mode='r'); Yt=np.load(d/'Y_test.npy',mmap_mode='r')
+380: if channel_fraction >= 0.999999: channels=np.arange(c,dtype=np.int64)
+382: rng=np.random.default_rng(int(subset_seed)); channels=np.sort(rng.choice(c,size=n_select,replace=False)).astype(np.int64)
+386: # Baseline TCN-V1 has 4 causal residual blocks (dilations 1,2,4,8), identical for all variants.
+387: model=TCNDecoder(len(channels)).to(DEVICE)
+390: train_loader=make_loader(Xtr,Ytr,context_bins,channels,True)
+391: val_loader=make_loader(Xv,Yv,context_bins,channels,False)
+392: test_loader=make_loader(Xt,Yt,context_bins,channels,False)
+393: opt=torch.optim.AdamW(model.parameters(),lr=LEARNING_RATE,weight_decay=WEIGHT_DECAY)
+394: criterion=nn.MSELoss(); best=float('inf'); best_epoch=0; stale=0; history=[]; start=time.perf_counter()
+396: for epoch in range(1,MAX_EPOCHS+1):
+397: e0=time.perf_counter(); model.train(); tr_sum=0.0; tr_n=0
+398: for xb,yb in train_loader:
+400: opt.zero_grad(set_to_none=True); out=model(xb); loss=criterion(out,yb); loss.backward()
+402: tr_sum+=float(loss.detach().cpu())*len(yb); tr_n+=len(yb)
+408: tr_loss=tr_sum/max(tr_n,1); va_loss=va_sum/max(va_n,1); epoch_s=time.perf_counter()-e0
+409: history.append({'epoch':epoch,'train_mse_normalized':tr_loss,'val_mse_normalized':va_loss,'epoch_seconds':epoch_s})
+410: if va_loss < best - MIN_DELTA:
+411: best=va_loss; best_epoch=epoch; stale=0
+415: if stale>=PATIENCE: break
+420: ytrue_norm,ypred_norm=infer(model,test_loader)
+423: vel_mu=np.asarray(np.load(d/'velocity_mu.npy'),dtype=np.float32).reshape(2)
+424: vel_sigma=np.asarray(np.load(d/'velocity_sigma.npy'),dtype=np.float32).reshape(2)
+425: if len(vel_mu)!=2 or len(vel_sigma)!=2 or np.any(vel_sigma<=0): raise ValueError(f'Invalid velocity statistics at {d}')
+428: met.update(measure_forward_latency(model,context_bins,len(channels)))
+429: meta_test=pd.read_csv(d/'metadata_test.csv')
+430: met.update(temporal_metrics(ytrue,ypred,meta_test))
+432: record={**runmeta,**met,'status':'complete','run_signature':sig,'n_channels_original':c,'n_channels_used':int(len(channels)),'selected_channel_indices':channels.tolist(),'parameters':int(params),'parameter_mb_fp32':float(n_param_bytes/(1024**2)),'best_epoch':int(best_epoch),'best_val_mse_normalized':float(best),'training_wall_seconds':float(elapsed),'epochs_completed':len(history),'device':str(DEVICE),'torch_version':str(torch.__version__),'python_version':platform.python_version(),'saved_checkpoint':str(best_ckpt),'prediction_file':str(predp) if SAVE_PREDICTIONS else None,'test_tuning_used':False,'input_note':'Frozen Phase-2 64-bin representation; last context_bins ending at prediction time; no new normalization fit.'}
+434: pd.DataFrame(history).to_csv(rd/'training_history.csv',index=False)
+436: np.savez_compressed(predp,y_true_physical=ytrue.astype(np.float32),y_pred_physical=ypred.astype(np.float32),y_true_normalized=ytrue_norm.astype(np.float32),y_pred_normalized=ypred_norm.astype(np.float32))
+437: del model, train_loader,val_loader,test_loader, Xtr,Xv,Xt,Ytr,Yv,Yt
+446: for split in ['train','val','test']:
+453: vmu=np.asarray(np.load(d/'velocity_mu.npy')); vsig=np.asarray(np.load(d/'velocity_sigma.npy'))
+454: row['channels']=int(arrays['train'][0].shape[2]); row['window_bins']=int(arrays['train'][0].shape[1])
+455: row['neural_stats_shape_ok']=bool(mu.shape==(row['channels'],) and sig.shape==(row['channels'],) and np.isfinite(mu).all() and np.isfinite(sig).all() and np.all(sig>0))
+456: row['velocity_stats_shape_ok']=bool(vmu.shape==(2,) and vsig.shape==(2,) and np.isfinite(vmu).all() and np.isfinite(vsig).all() and np.all(vsig>0))
+457: mdfs={s:pd.read_csv(d/f'metadata_{s}.csv') for s in ['train','val','test']}
+458: for split in ['train','val','test']:
+460: tc=trial_col(mdfs['train']); row['trial_column']=tc
+461: if tc is None: raise RuntimeError(f'Cannot validate trial split leakage because no trial identifier exists in {d}/metadata_train.csv')
+462: sets={s:set(mdfs[s][tc].astype(str)) for s in ['train','val','test']}
+463: row['trial_leakage_ok']=bool(not (sets['train']&sets['val'] or sets['train']&sets['test'] or sets['val']&sets['test']))
+464: row['n_train_trials']=len(sets['train']); row['n_val_trials']=len(sets['val']); row['n_test_trials']=len(sets['test'])
+465: row['all_core_checks_pass']=bool(row['window_bins']==64 and row['neural_stats_shape_ok'] and row['velocity_stats_shape_ok'] and all(row[f'X_{s}_finite_sample'] and row[f'Y_{s}_finite'] and row[f'metadata_{s}_rows_match'] for s in ['train','val','test']) and row['trial_leakage_ok'])
+515: yt=mp.parent/'y_test_normalized.npy'; yp=mp.parent/'y_pred_normalized.npy'
+530: set_seed(SEED)
+532: env={'created_utc':datetime.now(timezone.utc).isoformat(),'python':platform.python_version(),'platform':platform.platform(),'torch':str(torch.__version__),'numpy':str(np.__version__),'pandas':str(pd.__version__),'device':str(DEVICE),'cuda_available':bool(torch.cuda.is_available()),'cuda_device_name':torch.cuda.get_device_name(0) if torch.cuda.is_available() else None,'protocol':PROTOCOL,'context_bins':CONTEXT_BINS,'channel_fractions':CHANNEL_FRACTIONS,'channel_subset_seeds':CHANNEL_SUBSET_SEEDS,'train_seed':TRAIN_SEED,'max_epochs':MAX_EPOCHS,'patience':PATIENCE,'batch_size':BATCH_SIZE,'deadline_reference_ms':DEADLINE_MS,'note':'Kaggle GPU latency/training measurements are not local C++/ONNX deployment benchmarks.'}
+537: # Normalize root if discovery fell back to a session dir.
+546: # A discovered single session path may have caused a root offset; search ancestors once.
+567: # Existing completed 117-run benchmark is audited, never retrained here.
+584: d=s['path']; Ytr=np.asarray(np.load(d/'Y_train.npy',mmap_mode='r'),dtype=np.float32); Yt=np.asarray(np.load(d/'Y_test.npy',mmap_mode='r'),dtype=np.float32)
+585: vmu=np.asarray(np.load(d/'velocity_mu.npy'),dtype=np.float32).reshape(2); vsig=np.asarray(np.load(d/'velocity_sigma.npy'),dtype=np.float32).reshape(2)
+586: mtest=pd.read_csv(d/'metadata_test.csv'); ytrue=inverse_y(Yt,vmu,vsig)
+588: row={'subject':s['subject'],'session':s['session'],'model':'Train-mean baseline','model_family':'baseline','deployable_baseline':True,**physical_metrics(ytrue,mean_pred)}
+590: # Oracle lag-1 diagnostic: uses the previous observed ground-truth velocity within each test trial.
+591: tc=trial_col(mtest); pers=np.zeros_like(ytrue); groups=[]
+593: tv=mtest[tc].astype(str).to_numpy(); tcol=time_col(mtest)
+597: try: idx=idx[np.argsort(pd.to_numeric(mtest.iloc[idx][tcol],errors='coerce').to_numpy(),kind='stable')]
+610: print('Saved train-mean baseline and explicitly non-deployable oracle lag-1 diagnostic.')
+612: # Full planned ablation matrix: 3 context settings × 13 sessions, plus 2 channel fractions × 3 subset seeds × 13 sessions.
+613: total_expected=len(sessions)*(len(CONTEXT_BINS)+len(CHANNEL_FRACTIONS)*len(CHANNEL_SUBSET_SEEDS))
+615: if RUN_TRAINED_ABLATIONS:
+619: idx+=1; desc=f'{s["subject"]}/{s["session"]} context={ctx} ({ctx*BIN_SECONDS:.2f}s) full channels'
+622: r=train_one(s,ctx,1.0,None); done.append(r)
+625: f={'subject':s['subject'],'session':s['session'],'context_bins':ctx,'channel_fraction':1.0,'subset_seed':None,'error_type':type(e).__name__,'error':repr(e),'traceback':traceback.format_exc()}
+626: failures.append(f); write_json(f,OUTPUT_ROOT/'runs'/s['subject']/s['session']/f'context_{ctx:02d}'/'all_channels'/'failure.json')
+629: for sub_seed in CHANNEL_SUBSET_SEEDS:
+630: idx+=1; desc=f'{s["subject"]}/{s["session"]} context=64 channels={frac:.0%} subset_seed={sub_seed}'
+633: r=train_one(s,64,frac,sub_seed); done.append(r)
+636: f={'subject':s['subject'],'session':s['session'],'context_bins':64,'channel_fraction':frac,'subset_seed':sub_seed,'error_type':type(e).__name__,'error':repr(e),'traceback':traceback.format_exc()}
+637: failures.append(f); write_json(f,OUTPUT_ROOT/'runs'/s['subject']/s['session']/f'context_64'/f'channels_{int(round(frac*100)):02d}pct'/f'subsetseed_{sub_seed}'/'failure.json')
+661: groupcols=['context_bins','context_seconds','channel_fraction','subset_seed']
+662: metric_cols=[c for c in ['r_mean','r2_mean','mae_mean','rmse_mean','nrmse_mean','direction_angle_deg_mean','pred_accel_rms','pred_jerk_rms','parameters','parameter_mb_fp32','best_epoch','training_wall_seconds'] if c in ablation_df]
+663: # Condition summary keeps subset-seed dispersion visible.
+669: parameters_mean=('parameters','mean'),parameter_mb_fp32_mean=('parameter_mb_fp32','mean'),training_wall_seconds_mean=('training_wall_seconds','mean'),best_epoch_mean=('best_epoch','mean'),kaggle_p50_ms_mean=('kaggle_device_batch1_latency_p50_ms','mean'),kaggle_p95_ms_mean=('kaggle_device_batch1_latency_p95_ms','mean'),kaggle_p99_ms_mean=('kaggle_device_batch1_latency_p99_ms','mean')
+680: ci=summarize_ci(v,seed=SEED+ctx)
+683: temporal_rows.append({'analysis':'temporal_context_paired_vs_64','condition':f'{candidate}_vs_64','metric':metric,**paired_comparison(cdf,metric,'context_bins',64,candidate,seed=SEED+candidate)})
+686: # Channel ablation: average the 3 subset draws per session/condition before CI/test.
+697: ci=summarize_ci(per_session,seed=SEED+int(frac*1000))
+700: channel_rows.append({'analysis':'channel_reduction_paired_vs_full','condition':f'{int(frac*100)}pct_vs_100pct','metric':metric,**paired_comparison(channel_paired,metric,'condition',1.0,frac,seed=SEED+int(frac*1000))})
+703: subset_draws=('subset_seed','nunique'),r_subset_mean=('r_mean','mean'),r_subset_sd=('r_mean','std'),r2_subset_mean=('r2_mean','mean'),r2_subset_sd=('r2_mean','std'),mae_subset_mean=('mae_mean','mean'),mae_subset_sd=('mae_mean','std'),rmse_subset_mean=('rmse_mean','mean'),rmse_subset_sd=('rmse_mean','std')
+705: subset_variability.to_csv(OUTPUT_ROOT/'tables'/'channel_subset_seed_variability.csv',index=False)
+709: r_mean=('r_mean','mean'),r2_mean=('r2_mean','mean'),mae_mean=('mae_mean','mean'),rmse_mean=('rmse_mean','mean'),nrmse_mean=('nrmse_mean','mean'),direction_angle_deg_mean=('direction_angle_deg_mean','mean'),pred_accel_rms=('pred_accel_rms','mean'),pred_jerk_rms=('pred_jerk_rms','mean'),parameters=('parameters','mean'),n_channels_used=('n_channels_used','mean')
+716: # Training curves for all completed runs.
+718: for hp in (OUTPUT_ROOT/'runs').rglob('training_history.csv'):
+721: try: rr=json.loads((parent/'metrics.json').read_text()); vals={k:rr.get(k) for k in ['subject','session','context_bins','channel_fraction','subset_seed']}
+726: if hist_rows: pd.concat(hist_rows,ignore_index=True).to_csv(OUTPUT_ROOT/'tables'/'training_history_all.csv',index=False)
+742: ax.scatter(np.full(len(agg),frac*100),agg.to_numpy(),alpha=.75,label=f'{int(frac*100)}% channels' if frac==1.0 else None)
+746: ax.set_xlabel('Channels retained (%)'); ax.set_ylabel('Pearson r'); ax.set_title('Channel-reduction ablation'); ax.grid(alpha=.25); ax.legend(); fig.tight_layout(); fig.savefig(fig_dir/'channel_reduction_accuracy.png',dpi=220); plt.close(fig)
+749: agg=cdf.groupby('context_bins').agg(r_mean=('r_mean','mean'),params=('parameters','mean'),wall=('training_wall_seconds','mean')).reset_index()
+751: for _,rr in agg.iterrows(): ax.annotate(f"{int(rr.context_bins)} bins",(rr.params,rr.r_mean),xytext=(5,4),textcoords='offset points')
+752: ax.set_xlabel('Trainable parameters'); ax.set_ylabel('Mean session Pearson r'); ax.set_title('Accuracy vs model parameter count'); ax.grid(alpha=.25); fig.colorbar(sc,ax=ax,label='Context bins'); fig.tight_layout(); fig.savefig(fig_dir/'accuracy_parameter_tradeoff.png',dpi=220); plt.close(fig)
+755: fig,ax=plt.subplots(figsize=(7.5,max(4.5,.32*len(heat)))); im=ax.imshow(heat.to_numpy(),aspect='auto',interpolation='nearest',vmin=-1,vmax=1); ax.set_xticks(range(len(heat.columns)),[str(x) for x in heat.columns]); ax.set_xticklabels([f'{x} bins' for x in heat.columns]); ax.set_yticks(range(len(heat)),[f'{a}/{b}' for a,b in heat.index]); ax.set_title('Session-level Pearson r by temporal context'); fig.colorbar(im,ax=ax,label='Pearson r'); fig.tight_layout(); fig.savefig(fig_dir/'session_context_heatmap.png',dpi=220); plt.close(fig)
+769: label=f"{int(rr.context_bins)} bins / {int(rr.channel_fraction*100)}% channels"
+771: ax.annotate(label,(rr.kaggle_p95_ms,rr.r_mean),xytext=(4,3),textcoords='offset points',fontsize=8)
+775: expected_context=len(sessions)*len(CONTEXT_BINS); expected_channel=len(sessions)*len(CHANNEL_FRACTIONS)*len(CHANNEL_SUBSET_SEEDS)
+777: for _,r in ablation_df.iterrows(): final_run_keys.add((str(r.get('subject')),str(r.get('session')),int(r.get('context_bins',-1)),float(r.get('channel_fraction',-1)),str(r.get('subset_seed'))))
+789: 'interpretation_note':'No universal superiority claim is made; compare paired session-level metrics and CIs. Windows are not independent experimental units.',
+793: write_json({'created_utc':datetime.now(timezone.utc).isoformat(),'environment':env,'phase2_artifact_root':str(artifact_root),'sessions':[{'subject':s['subject'],'session':s['session'],'path':str(s['path'])} for s in sessions],'output_root':str(OUTPUT_ROOT),'configuration':{'context_bins':CONTEXT_BINS,'context_seconds':[x*BIN_SECONDS for x in CONTEXT_BINS],'channel_fractions':CHANNEL_FRACTIONS,'channel_subset_seeds':CHANNEL_SUBSET_SEEDS,'train_seed':TRAIN_SEED,'max_epochs':MAX_EPOCHS,'patience':PATIENCE,'batch_size':BATCH_SIZE,'tcn_sizes':list(TCN_SIZES),'kernel_size':KERNEL_SIZE,'dropout':DROPOUT,'protocol':PROTOCOL},'acceptance':acceptance},OUTPUT_ROOT/'reproducibility_manifest.json')
+794: guide=f"""# Phase 5 research experiment handoff\n\nProtocol: `{PROTOCOL}`\n\n- Sessions audited: {len(sessions)} / expected {EXPECTED_SESSIONS}\n- Context variants completed: {context_completed} / {expected_context}\n- Channel subset variants completed: {channel_completed} / {expected_channel}\n- Total completed: {len(ablation_df)} / {total_expected}\n- Existing Phase-3/4 audit: {legacy_info.get("status","NOT_FOUND")}\n\n## Primary tables\n\n- `tables/ablation_metrics.csv`: one row per trained ablation and session/subset seed; physical-unit predictive and temporal metrics, best epoch, training wall time, parameter count.\n- `tables/ablation_condition_summary.csv`: across-run summary (use session-level inference below rather than treating subset draws as independent sessions).\n- `tables/temporal_context_statistics.csv`: session-level bootstrap CIs and paired tests comparing shorter context with 64 bins.\n- `tables/channel_reduction_statistics.csv`: session-level CIs and paired tests versus all-channel 64-bin TCN.\n- `tables/channel_subset_seed_variability.csv`: variability across the three random channel subsets.\n- `tables/accuracy_latency_parameter_tradeoff.csv`: parameter count and same-Kaggle-device P50/P95/P99 latency by condition (not deployment evidence).\n- `tables/session_condition_metrics.csv` and `tables/matrix_*.csv`: per-session values and pivots.\n- `tables/baseline_diagnostics.csv`: train-mean baseline and oracle lag-1 diagnostic. The oracle lag-1 metric uses true prior test labels and is explicitly NOT deployable.\n- `tables/phase2_artifact_audit.csv`: shape, finite-value, metadata alignment, and trial leakage checks.\n- `tables/existing_benchmark_audit.json`: structural audit of prior `all_experiments.csv` if mounted.\n- `figures/*.png`: figures for paper analysis.\n- `predictions/*.npz`: physical and normalized test targets/predictions per ablation, if enabled.\n\n## Interpretation safeguards\n\n1. The context ablation retrains the TCN separately for each context length; it does not crop inputs from a 64-bin-trained model.\n2. Test metrics are computed only after best epoch selection on validation data. No test-set tuning is performed.\n3. Confidence intervals and paired tests operate at the session level; overlapping windows are not treated as independent samples.\n4. Channel-subset seeds quantify selection sensitivity; subsets are sampled within each session because channel identities/counts differ. This is not cross-session transfer validation.\n5. The target persistence diagnostic is an autocorrelation ceiling-style diagnostic, not a deployable decoder.\n6. Do not report Kaggle GPU training/inference times as local C++/ONNX deployment latency. Complete the controlled local runtime/stream benchmark separately.\n7. DANDI 000070 and additional dataset validation are out of scope here and should be described as future work.\n\nAcceptance: `{acceptance["all_planned_ablation_runs_completed"] and acceptance["phase2_audit_pass"]}`\n"""
+
+### scripts/phase8_visualizer_final.py
+6: LEFT  = intuitive 2-D cursor workspace
+10: uses integrated velocity because the Phase-8 deployment package contains
+11: true velocity rather than absolute cursor position.
+61: CHANNELS = 21
+280: "21 channels  •  recent activity waterfall  •  newest → right",
+295: for ch in range(CHANNELS):
+298: ch * plot.height / CHANNELS
+359: ch_h = plot.height / CHANNELS
+361: for ch in range(CHANNELS):
+466: f"ACTIVE {active:02d}/{CHANNELS}",
+487: "ground truth vs C++ decoded velocity",
+741: def draw_cursor(surface, pos, color, label, f_small):
+908: true_position = np.zeros(
+913: pred_position = np.zeros(
+918: true_positions = deque(
+922: pred_positions = deque(
+961: nonlocal true_position
+962: nonlocal pred_position
+968: true_position = np.zeros(
+973: pred_position = np.zeros(
+978: true_positions.clear()
+979: pred_positions.clear()
+1123: true_position
+1124: + pred_position
+1336: true_position += (
+1341: pred_position += (
+1346: true_position_history = true_positions
+1347: pred_position_history = pred_positions
+1349: true_position_history.append(
+1350: true_position.copy()
+1353: pred_position_history.append(
+1354: pred_position.copy()
+1387: if len(true_positions) > 1:
+1390: true_positions
+1394: pred_positions
+1417: true_position
+1418: + pred_position
+1606: # LEFT: cursor workspace
+1756: if show_true and len(true_positions) >= 2:
+1762: for p in true_positions
+1767: if show_decoded and len(pred_positions) >= 2:
+1773: for p in pred_positions
+1779: true_position
+1783: pred_position
+1800: true_position
+1801: - pred_position
+1827: draw_cursor(
+1831: "TRUE CURSOR",
+1837: draw_cursor(
+1841: "DECODED CURSOR",
+1918: "2-D CURSOR WORKSPACE",
+1982: # Bottom cursor readout.
+1999: f"TRUE  X {true_position[0]:+.3f}  Y {true_position[1]:+.3f} cm",
+2008: f"DECODED  X {pred_position[0]:+.3f}  Y {pred_position[1]:+.3f} cm",
+2155: "decoded velocity",
+
+### scripts/stream_sender.py
+12: from phase8_protocol import pack_done, pack_neural, pack_reset, pack_seed, pack_truth
+96: truth = np.load(args.golden_dir / "stream_true_velocity.npy")
+122: "channels": 21,
+167: neural.sendto(pack_seed(replay_seq, first, send_ns, windows[first]), neural_addr)
+
+### scripts/benchmark_streaming.py
+7: cycles are a SYSTEM LOAD TEST, not additional independent model test samples.
+20: from phase8_protocol import pack_done, pack_neural, pack_reset, pack_seed
+129: # Drain predictions produced for preceding packets so a seed acknowledgement
+143: def _nrd_wait_seed_ack(rx, expected_seq: int, proc, server_log: Path, timeout_s: float = 2.0) -> None:
+163: raise RuntimeError(f"No C++ PRED acknowledgement for SEED sequence {expected_seq} within {timeout_s:.1f}s. Check canonical packet format, port conflicts, and server log: {server_log}")
+187: for p in [server, model, gold / "stream_windows_counts.npy", gold / "stream_true_velocity.npy",
+189: stats / "velocity_mu.bin", stats / "velocity_sigma.bin"]:
+192: truth_all = np.load(gold / "stream_true_velocity.npy", mmap_mode="r")
+208: "benchmark_kind": "replayed held-out test windows; system-load test only",
+229: str(stats / "velocity_mu.bin"), str(stats / "velocity_sigma.bin")]
+261: # A SEED packet restores the exact causal 64-bin input context.
+264: sock.sendto(pack_seed(seq, src_idx, src_ns, np.asarray(raw_windows[src_idx], dtype=np.float32)), addr)
+265: # Do not send NRD1 until C++ confirms it accepted this SEED.
+266: _nrd_wait_seed_ack(telemetry_sock, seq, proc, server_log)
+267: send_rows.append({"replay_seq": seq, "source_index": src_idx, "packet_type": "SEED",
+354: # Exclude decoder reset/seed gaps from steady-state cycle jitter and report
+378: "benchmark_kind": "paced replay system-load test; repeated held-out trial chains may be included",
+400: "jitter_definition": "within-segment completion interval minus nominal input period; reset/seed gap intervals are separately reported"},
+405: "period_definition": "only NRD1 packets within each seeded segment; segment-reset gaps excluded"},
+418: "Cyclic replays are used only to sustain runtime load if the contiguous test chains are shorter than the requested run.",
+
+### scripts/phase8_protocol.py
+8: SEED_MAGIC = b"SEED"     # exact 64-sample causal context
+15: SEED_HEADER = struct.Struct("<4sHHHHQQQ")       # magic, ver, C, T, reserved, replay_seq, source_idx, send_ns
+26: magic, version, channels, replay_seq, source_index, send_ns = NEURAL_HEADER.unpack_from(data)
+29: expected = NEURAL_HEADER.size + channels * 4
+32: x = np.frombuffer(data, dtype="<f4", count=channels, offset=NEURAL_HEADER.size).copy()
+36: def pack_seed(replay_seq: int, source_index: int, send_ns: int, window: np.ndarray) -> bytes:
+41: return SEED_HEADER.pack(SEED_MAGIC, VERSION, C, T, 0, replay_seq, source_index, send_ns) + window.tobytes(order="C")
+44: def unpack_seed(data: bytes):
+45: magic, version, channels, T, _, replay_seq, source_index, send_ns = SEED_HEADER.unpack_from(data)
+46: if magic != SEED_MAGIC or version != VERSION:
+47: raise ValueError("invalid seed packet")
+48: expected = SEED_HEADER.size + channels * T * 4
+50: raise ValueError(f"seed packet size mismatch: {len(data)} != {expected}")
+51: x = np.frombuffer(data, dtype="<f4", count=channels * T, offset=SEED_HEADER.size).copy()
+52: return replay_seq, source_index, send_ns, x.reshape(T, channels)
+
+### scripts/analyze_phase8.py
+14: ap=argparse.ArgumentParser(); ap.add_argument('--log',type=Path,default=Path('results/phase8/stream_log.csv')); ap.add_argument('--order',type=Path,default=Path('results/phase8/stream_source_order.npy')); ap.add_argument('--truth',type=Path,default=Path('deployment/golden/stream_true_velocity.npy')); ap.add_argument('--reference',type=Path,default=Path('deployment/golden/stream_reference_prediction.npy')); ap.add_argument('--deadline-us',type=float,default=20000.0); a=ap.parse_args()
+
+### scripts/phase8_visualizer.py
+213: neural_latest = np.zeros(
+222: true_velocity_history = deque(maxlen=500)
+223: predicted_velocity_history = deque(maxlen=500)
+225: true_position_history = deque(maxlen=500)
+226: predicted_position_history = deque(maxlen=500)
+230: true_position = np.zeros(2, dtype=np.float64)
+231: predicted_position = np.zeros(2, dtype=np.float64)
+263: def to_screen(position, arena):
+264: pos = np.asarray(position, dtype=np.float64)
+346: true_position = np.zeros(2, dtype=np.float64)
+347: predicted_position = np.zeros(2, dtype=np.float64)
+348: true_position_history.clear()
+349: predicted_position_history.clear()
+350: true_velocity_history.clear()
+351: predicted_velocity_history.clear()
+357: if true_position_history:
+358: view_center = np.asarray(true_position_history[-1], dtype=np.float64)
+396: true_position = np.zeros(2, dtype=np.float64)
+397: predicted_position = np.zeros(2, dtype=np.float64)
+398: true_velocity_history.clear()
+399: predicted_velocity_history.clear()
+400: true_position_history.clear()
+401: predicted_position_history.clear()
+438: neural_latest = counts
+451: true_position += true_v * DT
+452: predicted_position += pred_v * DT
+453: true_velocity_history.append(true_v)
+454: predicted_velocity_history.append(pred_v)
+455: true_position_history.append(true_position.copy())
+456: predicted_position_history.append(predicted_position.copy())
+465: if true_position_history:
+466: true_arr = np.asarray(true_position_history)
+467: pred_arr = np.asarray(predicted_position_history)
+518: if true_position_history and show_true:
+519: true_points = [to_screen(p, arena) for p in true_position_history]
+524: if predicted_position_history and show_decoded:
+525: pred_points = [to_screen(p, arena) for p in predicted_position_history]
+530: if show_error and true_position_history and predicted_position_history:
+531: t = np.asarray(true_position_history[-1], dtype=np.float64)
+532: p = np.asarray(predicted_position_history[-1], dtype=np.float64)
+540: if len(true_velocity_history) > 0 and len(predicted_velocity_history) > 0:
+541: t_v = np.asarray(true_velocity_history[-1], dtype=np.float64)
+542: p_v = np.asarray(predicted_velocity_history[-1], dtype=np.float64)
+543: t_pos = np.asarray(true_position_history[-1], dtype=np.float64)
+544: p_pos = np.asarray(predicted_position_history[-1], dtype=np.float64)
+591: if len(true_velocity_history) >= 5:
+592: yt = np.asarray(true_velocity_history)
+593: yp = np.asarray(predicted_velocity_history)
+605: if true_position_history and predicted_position_history:
+606: current_error = float(np.linalg.norm(np.asarray(true_position_history[-1]) - np.asarray(predicted_positionHistory[-1])))
+
+### scripts/make_final_report.py
+81: 'UDP localhost replay is not a remote transport or clinical/implant timing test.',
+82: 'Repeated replay windows in the 10-minute load test are not independent validation observations.',
+83: 'External dataset validation and cross-subject/session generalization were not evaluated in this run.',
+91: f'- PyTorch vs ONNX max absolute normalized-output error: `{parity.get("normalized_output_max_abs_error")}`',
+92: f'- PyTorch vs ONNX normalized-output RMSE: `{parity.get("normalized_output_rmse")}`',
+
+### scripts/benchmark_runtime.py
+5: The full pipeline includes sqrt(counts), channel normalization, model inference,
+6: and physical-velocity de-normalization. This is not the end-to-end UDP result;
+77: self.c1 = torch.nn.Conv1d(cin, cout, k, padding=p, dilation=d)
+78: self.ch1 = Chomp1d(p); self.a1 = torch.nn.ReLU(); self.do1 = torch.nn.Dropout(drop)
+79: self.c2 = torch.nn.Conv1d(cout, cout, k, padding=p, dilation=d)
+80: self.ch2 = Chomp1d(p); self.a2 = torch.nn.ReLU(); self.do2 = torch.nn.Dropout(drop)
+91: def __init__(self, channels: int):
+95: TemporalBlock(channels if i == 0 else sizes[i-1], cout, 3, 2**i, 0.10)
+123: gold / "stream_true_velocity.npy", gold / "stream_reference_prediction.npy",
+125: stats / "velocity_mu.bin", stats / "velocity_sigma.bin"]
+135: torch.manual_seed(0); np.random.seed(0)
+144: vmu = read_f32(stats / "velocity_mu.bin", 2)
+145: vsigma = read_f32(stats / "velocity_sigma.bin", 2)
+146: if np.any(sigma <= 0) or np.any(vsigma <= 0): raise ValueError("Normalization standard deviations must be positive")
+152: # Reconstruct the exact trained TCN model from the deployment checkpoint.
+187: "model": "TCN-V1", "channels": C, "window_bins": 64, "parameters": params,
+191: "normalized_output_max_abs_error": float(np.max(np.abs(parity_delta))),
+192: "normalized_output_rmse": float(np.sqrt(np.mean(parity_delta**2))),
+238: print(f"Device: CPU | channels={C} | params={params} | warmup={args.warmup} | repeats={args.repeats}")
+
+### cpp/build/CMakeCache.txt
+231: //Path to ctest program executable.
+232: CMAKE_CTEST_COMMAND:INTERNAL=/usr/bin/ctest
+
+### cpp/build/CMakeFiles/CMakeConfigureLog.yaml
+146: - "/usr/share/cmake/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+177: - "/usr/share/cmake/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+712: - "/usr/share/cmake/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+787: - "/usr/share/cmake/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+813: - "/usr/share/cmake/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+936: - "/usr/share/cmake/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"

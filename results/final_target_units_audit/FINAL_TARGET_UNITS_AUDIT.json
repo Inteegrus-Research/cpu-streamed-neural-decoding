@@ -1,0 +1,30 @@
+{
+  "root": "<LOCAL_HOME>/Research/Real-time Causal Intracortical Neural Decoder/realtime-neural-decoder",
+  "phase2_root": "<LOCAL_HOME>/Research/Real-time Causal Intracortical Neural Decoder/phase-2-datapipeline-outputs",
+  "phase34_root": "<LOCAL_HOME>/Research/Real-time Causal Intracortical Neural Decoder/phase-3-4-models-outpus/phase3_4_benchmark_final",
+  "raw_root": "<LOCAL_HOME>/Research/Real-time Causal Intracortical Neural Decoder/phase-2-datapipeline-outputs/raw/000404",
+  "read_only": true,
+  "no_training": true,
+  "outputs_dir": "<LOCAL_HOME>/Research/Real-time Causal Intracortical Neural Decoder/realtime-neural-decoder/results/final_target_units_audit",
+  "mean_velocity_prediction_audit": {
+    "status": "COMPLETED",
+    "csv_rows": 117,
+    "mean_velocity_rows": 13,
+    "audit_rows": 13,
+    "output": "<LOCAL_HOME>/Research/Real-time Causal Intracortical Neural Decoder/realtime-neural-decoder/results/final_target_units_audit/phase34_mean_velocity_prediction_audit.csv"
+  },
+  "preprocessing_keyword_hits": {
+    "count": 223,
+    "csv": "<LOCAL_HOME>/Research/Real-time Causal Intracortical Neural Decoder/realtime-neural-decoder/results/final_target_units_audit/preprocessing_source_keyword_hits.csv"
+  },
+  "nwb_metadata_audit": {
+    "status": "RAW_ROOT_NOT_FOUND",
+    "path": "<LOCAL_HOME>/Research/Real-time Causal Intracortical Neural Decoder/phase-2-datapipeline-outputs/raw/000404"
+  },
+  "decision_rules": [
+    "Do not infer physical units from numerical scale alone.",
+    "Unit compatibility requires explicit NWB units/description or traceable preprocessing conversion.",
+    "Saved-array metric agreement proves arithmetic consistency, not native-unit correctness.",
+    "If target units cannot be established from source metadata/code, mark the cross-session physical-error comparison unresolved."
+  ]
+}

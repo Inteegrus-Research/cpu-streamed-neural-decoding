@@ -1,0 +1,16 @@
+paper_artifacts/tables/table_01_dataset_sessions.tex -> MISSING
+figure_00_architecture.pdf -> MISSING
+figure_02_model_performance.pdf -> MISSING
+figure_03_session_model_heatmap.pdf -> MISSING
+paper_artifacts/tables/table_02_decoder_performance.tex -> MISSING
+figure_05_axis_specific_performance.pdf -> MISSING
+paper_artifacts/tables/table_03_axis_metrics.tex -> MISSING
+figure_04_accuracy_complexity_tradeoff.pdf -> MISSING
+paper_artifacts/tables/table_04_complexity_tradeoff.tex -> MISSING
+figure_06_temporal_context_ablation.pdf -> MISSING
+paper_artifacts/tables/table_05_temporal_context.tex -> MISSING
+figure_07_channel_reduction.pdf -> MISSING
+paper_artifacts/tables/table_06_channel_reduction.tex -> MISSING
+figure_08_deployment_latency.pdf -> MISSING
+paper_artifacts/tables/table_07_cpu_runtime.tex -> MISSING
+paper_artifacts/tables/table_08_streaming_validation.tex -> MISSING

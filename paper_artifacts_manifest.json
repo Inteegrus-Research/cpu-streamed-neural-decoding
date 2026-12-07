@@ -1,0 +1,130 @@
+{
+  "script_version": "1.3.0",
+  "generated_utc": "2026-10-11T21:00:47.988183+00:00",
+  "root": "<LOCAL_HOME>/Research/Real-time Causal Intracortical Neural Decoder/realtime-neural-decoder",
+  "outputs": {
+    "figures_dir": "<LOCAL_HOME>/Research/Real-time Causal Intracortical Neural Decoder/realtime-neural-decoder/figures/paper_artifacts",
+    "tables_dir": "<LOCAL_HOME>/Research/Real-time Causal Intracortical Neural Decoder/realtime-neural-decoder/tables/paper_artifacts",
+    "raster_dpi": 600,
+    "conceptual_figures": 8,
+    "figure_formats": [
+      "PDF vector",
+      "TIFF LZW 600 dpi",
+      "PNG 600 dpi"
+    ],
+    "latex_tables": 8,
+    "models_expected": 9,
+    "models_in_benchmark": 9,
+    "mean_velocity_sessions": 13,
+    "mean_velocity_r2_valid": 13,
+    "mean_velocity_r2_median": -0.0069880076044211,
+    "mean_velocity_r2_min": -0.0396798261163346,
+    "mean_velocity_r2_max": -0.0003396958902485,
+    "mean_velocity_pearson_r": "N/A (constant predictions; undefined)"
+  },
+  "data": {
+    "benchmark_metric": "r2",
+    "benchmark_metric_label": "R\u00b2",
+    "benchmark_rows_used": 117,
+    "benchmark_unique_models": 9,
+    "benchmark_unique_session_labels": 13,
+    "phase5_ablation_rows_used": 117,
+    "phase5_context_rows": 39,
+    "phase5_channel_rows": 91,
+    "system_run": "<LOCAL_HOME>/Research/Real-time Causal Intracortical Neural Decoder/realtime-neural-decoder/results/system_benchmarks/20261010_121211",
+    "sources": {
+      "benchmark": {
+        "path": "<LOCAL_HOME>/Research/Real-time Causal Intracortical Neural Decoder/phase-3-4-models-outpus/phase3_4_benchmark_final/all_experiments.csv",
+        "sha256": "52e778a91a5cecadcb4c3354252bddc428b3196deacaab45525900aff06fdb6b"
+      },
+      "axis": {
+        "path": "<LOCAL_HOME>/Research/Real-time Causal Intracortical Neural Decoder/phase-3-4-models-outpus/phase3_4_benchmark_final/axis_metrics_summary.csv",
+        "sha256": "d7d726c6cca1f38bdea7d820fc9ab96c29d645a9474fd42408009b1b08ae3854"
+      },
+      "complexity": {
+        "path": "<LOCAL_HOME>/Research/Real-time Causal Intracortical Neural Decoder/phase-3-4-models-outpus/phase3_4_benchmark_final/complexity_summary.csv",
+        "sha256": "2191b00c50c74f81fefd00fa14f3574c744d1f0c4c1dc26706f53d38cfe92830"
+      },
+      "session_manifest": {
+        "path": "<LOCAL_HOME>/Research/Real-time Causal Intracortical Neural Decoder/phase-2-datapipeline-outputs/neural_decoder/artifacts/session_manifest.csv",
+        "sha256": "219e1c4465d57128fd6b831ace8095a4eb344daad45955120fdb08879b3dd0c3"
+      },
+      "dataset_manifest": {
+        "path": "<LOCAL_HOME>/Research/Real-time Causal Intracortical Neural Decoder/phase-2-datapipeline-outputs/neural_decoder/reports/dataset_manifest.csv",
+        "sha256": "c79b61eea718b922af2fbe4bb0392ec8cb1eebc9b6233b48527b481ba0543240"
+      },
+      "ablation": {
+        "path": "<LOCAL_HOME>/Research/Real-time Causal Intracortical Neural Decoder/realtime-neural-decoder/results/phase5/tables/ablation_metrics.csv",
+        "sha256": "c1c5bc830b9a87bc44eab51993fa055ca7e40feb2fc1633c163e63ca530155e6"
+      },
+      "ablation_summary": {
+        "path": "<LOCAL_HOME>/Research/Real-time Causal Intracortical Neural Decoder/realtime-neural-decoder/results/phase5/tables/ablation_condition_summary.csv",
+        "sha256": "a95b2261375fd349ce8484830ff248da8cf204eac9bf877c884f92832f3086c4"
+      },
+      "temporal_stats": {
+        "path": "<LOCAL_HOME>/Research/Real-time Causal Intracortical Neural Decoder/realtime-neural-decoder/results/phase5/tables/temporal_context_statistics.csv",
+        "sha256": "08c02376f6740da9a01c5417b53992f680b47f9afabeb2c04fdcd8457ae402a7"
+      },
+      "channel_stats": {
+        "path": "<LOCAL_HOME>/Research/Real-time Causal Intracortical Neural Decoder/realtime-neural-decoder/results/phase5/tables/channel_reduction_statistics.csv",
+        "sha256": "4c7cd66d232c599a8b87594e414f54ad8eabec9377d34a955ab6c28f166575bb"
+      },
+      "session_condition": {
+        "path": "<LOCAL_HOME>/Research/Real-time Causal Intracortical Neural Decoder/realtime-neural-decoder/results/phase5/tables/session_condition_metrics.csv",
+        "sha256": "4794465b8feecba71662267ca961c251f450263dc80a5f4309c35f1a419f8511"
+      },
+      "channel_seed_var": {
+        "path": "<LOCAL_HOME>/Research/Real-time Causal Intracortical Neural Decoder/realtime-neural-decoder/results/phase5/tables/channel_subset_seed_variability.csv",
+        "sha256": "56ca54e6b4fc710d70a09221a2ce0fd616e95bb29221ddd571673ca2ea2dba2c"
+      },
+      "mean_velocity_audit": {
+        "path": "<LOCAL_HOME>/Research/Real-time Causal Intracortical Neural Decoder/realtime-neural-decoder/results/mean_velocity_diagnosis/mean_velocity_prediction_audit.csv",
+        "sha256": "63187047eec7c7800473b660e4a90b000695656ed2b86219b79610ce95ca75a4"
+      },
+      "mean_velocity_metrics_audit": {
+        "path": "<LOCAL_HOME>/Research/Real-time Causal Intracortical Neural Decoder/realtime-neural-decoder/results/mean_velocity_diagnosis/mean_velocity_metrics_from_csv.csv",
+        "sha256": "d597d730cf1140040b146162d097b21cce1b1bddbc6a1a217ccfb00d90928b21"
+      },
+      "runtime_json": {
+        "path": "<LOCAL_HOME>/Research/Real-time Causal Intracortical Neural Decoder/realtime-neural-decoder/results/system_benchmarks/20261010_121211/runtime/runtime_benchmark_summary.json",
+        "sha256": "07ad091bd88ab342dd71d4d269cceed4ec0c30f7d56cc789d76f1ef7c5c4d8e1"
+      },
+      "stream_json": {
+        "path": "<LOCAL_HOME>/Research/Real-time Causal Intracortical Neural Decoder/realtime-neural-decoder/results/system_benchmarks/20261010_121211/streaming/streaming_benchmark_summary.json",
+        "sha256": "f40d0b141194e6f8a8c884232d1b25ec9cad4bc6bbe16e5f3f39da09d0ce42a0"
+      },
+      "stream_csv": {
+        "path": "<LOCAL_HOME>/Research/Real-time Causal Intracortical Neural Decoder/realtime-neural-decoder/results/system_benchmarks/20261010_121211/streaming/stream_log.csv",
+        "sha256": "39d964000349d572e6b84e87fbc0e9799360412e4da5cdcb0e5256438e05608a"
+      },
+      "runtime_csv": {
+        "path": "<LOCAL_HOME>/Research/Real-time Causal Intracortical Neural Decoder/realtime-neural-decoder/results/system_benchmarks/20261010_121211/runtime/latency_samples.csv",
+        "sha256": "366a1f6d6914778561b6856800b85a014f8a77aa91785821a81952393402452a"
+      },
+      "manifest_json": {
+        "path": "<LOCAL_HOME>/Research/Real-time Causal Intracortical Neural Decoder/realtime-neural-decoder/results/system_benchmarks/20261010_121211/final_benchmark_manifest.json",
+        "sha256": "14605b04f57c0667f4c0cb13a7c240c1e794c07376d86bf2916f45d9015c6020"
+      },
+      "phase2_audit": {
+        "path": "<LOCAL_HOME>/Research/Real-time Causal Intracortical Neural Decoder/realtime-neural-decoder/results/phase5/tables/phase2_artifact_audit.csv",
+        "sha256": "85459ea970ae0af510625b9fccfc5f1d49e1569106941ba40a9927384849ea5a"
+      },
+      "phase2_spec": {
+        "path": "<LOCAL_HOME>/Research/Real-time Causal Intracortical Neural Decoder/phase-2-datapipeline-outputs/neural_decoder/artifacts/phase2_specification.json",
+        "sha256": "6bc989d5727e20d2db987c36ba818b2c8b06f9a4b63c0406e36f03627fb96d94"
+      }
+    }
+  },
+  "interpretation_guardrails": [
+    "Use session-level inferential units (13 recording sessions); overlapping windows are not independent observations.",
+    "Model comparison is session-specific; no cross-session or cross-subject generalization is established.",
+    "Use the persistence/lag-1 diagnostic in the Discussion; high temporal autocorrelation can inflate apparently strong prediction metrics.",
+    "Mean Velocity is retained in all all-model R\u00b2 comparison figures and performance tables using its valid R\u00b2/error metrics. Pearson r is N/A because constant predictions make it undefined.",
+    "Model-presence check: 9 unique models; Mean Velocity R\u00b2 available for 13/13 sessions.",
+    "The Mean Velocity correction is a reporting-only transformation; original all_experiments.csv and prediction arrays remain untouched.",
+    "Mean Velocity RMSE values differ sharply between monk_g and monk_j; verify target units/scales from NWB metadata and preprocessing before interpreting pooled physical-unit RMSE/MAE across sessions.",
+    "Phase 5 CSV acceptance did not itself re-check raw prediction pairs in the latest audit; verify prediction_integrity_audit.csv or compare saved y_test/y_pred pairs before claiming prediction-level reproducibility.",
+    "Local C++/ONNX stream replay on one CPU host is not clinical/implant validation and does not justify a safety claim.",
+    "Do not interpret reused replay windows in the 30,000-cycle runtime test as independent holdout observations."
+  ]
+}

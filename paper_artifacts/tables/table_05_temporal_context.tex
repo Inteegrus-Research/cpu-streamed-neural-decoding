@@ -1,0 +1,21 @@
+\begin{table}[H]
+\caption{Effect of causal input-context length on session-level decoding performance.}
+\label{tab:temporal_context}
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+Context (bins) & Window (s) & Sessions & Mean R2 & 95\% CI & RMSE mean & MAE mean \\
+\midrule
+16 & 0.320 & 13 & 0.451 & [0.250, 0.652] & 3.923 & 2.582 \\
+32 & 0.640 & 13 & 0.473 & [0.258, 0.689] & 3.903 & 2.568 \\
+64 & 1.280 & 13 & 0.486 & [0.272, 0.700] & 3.867 & 2.498 \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{1.5mm}
+\begin{minipage}{0.96\textwidth}\footnotesize Context variants are separately trained models. Confidence intervals use session-level means; overlapping windows are not the sample size for inferential uncertainty.\end{minipage}
+\end{table}

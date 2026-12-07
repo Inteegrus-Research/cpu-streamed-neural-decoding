@@ -1,0 +1,27 @@
+\begin{table}[H]
+\caption{Predictive-performance and model-complexity summary.}
+\label{tab:complexity_tradeoff}
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrr}
+\toprule
+Decoder & Session records & Parameters / complexity & Median R$^2$ & Mean R$^2$ & SD R$^2$ \\
+\midrule
+M1 TCN-V1 & 13 & 79,010 & 0.308 & 0.487 & 0.353 \\
+M3 TCN+Attn & 13 & 100,706 & 0.303 & 0.483 & 0.355 \\
+M2 C-Transf. & 13 & 69,954 & 0.302 & 0.476 & 0.359 \\
+B3 GRU & 13 & 7554.0 & 0.291 & 0.474 & 0.357 \\
+B4 LSTM & 13 & 10,050 & 0.284 & 0.470 & 0.358 \\
+B5 TCN-S & 13 & 15,074 & 0.274 & 0.433 & 0.316 \\
+B1 Ridge & 13 & 1410.0 & 0.245 & 0.432 & 0.349 \\
+B2 MLP & 13 & 754,306 & 0.244 & 0.459 & 0.368 \\
+B0 Mean & 13 & 0.000 & -0.007 & -0.013 & 0.015 \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{1.5mm}
+\begin{minipage}{0.96\textwidth}\footnotesize Complexity is a model descriptor, not a claim of deployment latency. Deployment timings are reported separately from Phase 3--4/Kaggle timings.\end{minipage}
+\end{table}

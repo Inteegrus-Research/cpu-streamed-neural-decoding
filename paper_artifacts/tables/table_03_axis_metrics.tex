@@ -1,0 +1,27 @@
+\begin{table}[H]
+\caption{Axis-specific cursor-velocity decoding metrics.}
+\label{tab:axis_metrics}
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+Decoder & r(vx) & r(vy) & R$^2$(vx) & R$^2$(vy) & RMSE(vx) & RMSE(vy) \\
+\midrule
+B3 GRU & 0.650 $\pm$ 0.241 & 0.646 $\pm$ 0.245 & 0.476 $\pm$ 0.355 & 0.472 $\pm$ 0.360 & 4.223 $\pm$ 3.220 & 3.583 $\pm$ 2.827 \\
+B1 Ridge & 0.620 $\pm$ 0.246 & 0.620 $\pm$ 0.243 & 0.433 $\pm$ 0.352 & 0.432 $\pm$ 0.347 & 4.337 $\pm$ 3.306 & 3.657 $\pm$ 2.880 \\
+B4 LSTM & 0.646 $\pm$ 0.243 & 0.643 $\pm$ 0.246 & 0.471 $\pm$ 0.356 & 0.468 $\pm$ 0.360 & 4.239 $\pm$ 3.232 & 3.593 $\pm$ 2.834 \\
+B2 MLP & 0.637 $\pm$ 0.252 & 0.633 $\pm$ 0.254 & 0.461 $\pm$ 0.366 & 0.457 $\pm$ 0.371 & 4.284 $\pm$ 3.268 & 3.632 $\pm$ 2.859 \\
+M2 C-Transf. & 0.653 $\pm$ 0.241 & 0.652 $\pm$ 0.242 & 0.477 $\pm$ 0.357 & 0.475 $\pm$ 0.361 & 4.221 $\pm$ 3.219 & 3.574 $\pm$ 2.818 \\
+B5 TCN-S & 0.624 $\pm$ 0.227 & 0.623 $\pm$ 0.226 & 0.435 $\pm$ 0.318 & 0.432 $\pm$ 0.315 & 4.275 $\pm$ 3.265 & 3.610 $\pm$ 2.847 \\
+B0 Mean & N/A & N/A & -0.005 $\pm$ 0.010 & -0.021 $\pm$ 0.029 & 4.868 $\pm$ 3.651 & 4.122 $\pm$ 3.183 \\
+M1 TCN-V1 & 0.663 $\pm$ 0.239 & 0.660 $\pm$ 0.240 & 0.489 $\pm$ 0.352 & 0.486 $\pm$ 0.354 & 4.188 $\pm$ 3.231 & 3.540 $\pm$ 2.814 \\
+M3 TCN+Attn & 0.661 $\pm$ 0.239 & 0.659 $\pm$ 0.239 & 0.484 $\pm$ 0.355 & 0.482 $\pm$ 0.356 & 4.205 $\pm$ 3.223 & 3.553 $\pm$ 2.815 \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{1.5mm}
+\begin{minipage}{0.96\textwidth}\footnotesize Values are mean $\pm$ SD across session-level experiment records; x/y axes are not pooled as independent observations. Pearson r is N/A for Mean Velocity because the audited predictions are constant; its R$^2$ and error metrics remain valid.\end{minipage}
+\end{table}

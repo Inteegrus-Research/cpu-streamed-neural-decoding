@@ -1,0 +1,27 @@
+\begin{table}[H]
+\caption{Session-level predictive performance for the benchmarked decoders.}
+\label{tab:decoder_performance}
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrr}
+\toprule
+Decoder & Sessions & Pearson r median [IQR] & R$^2$ median [IQR] & RMSE median [IQR] & MAE median [IQR] \\
+\midrule
+B0 Mean & 13 & N/A & -0.007 [-0.024, -0.002] & 5.902 [0.034, 6.870] & 2.590 [0.028, 3.354] \\
+B1 Ridge & 13 & 0.497 [0.422, 0.946] & 0.245 [0.168, 0.891] & 4.998 [0.009, 6.325] & 3.605 [0.007, 4.188] \\
+B2 MLP & 13 & 0.494 [0.447, 0.993] & 0.244 [0.199, 0.985] & 4.968 [0.004, 6.220] & 3.473 [0.003, 3.751] \\
+B3 GRU & 13 & 0.540 [0.466, 0.992] & 0.291 [0.216, 0.984] & 4.900 [0.004, 6.137] & 3.398 [0.003, 3.866] \\
+B4 LSTM & 13 & 0.535 [0.457, 0.990] & 0.284 [0.207, 0.980] & 4.953 [0.005, 6.133] & 3.381 [0.004, 3.886] \\
+B5 TCN-S & 13 & 0.524 [0.443, 0.911] & 0.274 [0.196, 0.825] & 4.938 [0.011, 6.220] & 3.327 [0.009, 3.902] \\
+M1 TCN-V1 & 13 & 0.556 [0.468, 0.993] & 0.308 [0.217, 0.984] & 4.690 [0.004, 6.145] & 2.917 [0.003, 3.839] \\
+M2 C-Transf. & 13 & 0.550 [0.465, 0.994] & 0.302 [0.216, 0.988] & 4.870 [0.004, 6.111] & 3.621 [0.003, 3.890] \\
+M3 TCN+Attn & 13 & 0.554 [0.468, 0.994] & 0.303 [0.218, 0.987] & 4.899 [0.004, 6.134] & 3.363 [0.003, 3.952] \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{1.5mm}
+\begin{minipage}{0.96\textwidth}\footnotesize Summaries are across recorded sessions, not across individual time bins. Pearson r is N/A for the Mean Velocity baseline because its predictions are constant and correlation is undefined. Interpret correlation and R$^2$ alongside persistence/target-autocorrelation diagnostics.\end{minipage}
+\end{table}

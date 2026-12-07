@@ -1,0 +1,11 @@
+results/phase8/phase8_neural_stream_demo.mp4 | 258 bytes | sha256=799cb4183c87329a60ec0bf2a7021409a80bdd8ded3f774ae5537f2edc272186
+results/phase8/phase8_server_summary.json | 302 bytes | sha256=76ed19c7a4e4b0694a600b3bd07152341c6bb7ec259c74e34b756290de0e185a
+results/phase8/server.log | 0 bytes | sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+results/phase8/server_test.log | 481 bytes | sha256=af9356c3fa49c950260b5d469ffdb9c7fb71527fa13cab4e9982298262de40cf
+results/phase8/stream_chain_summary.json | 586 bytes | sha256=0f61ef584d694da401b2cda02900e8468f87dbc12a43f8c17d1f0b50e48f0cdf
+results/phase8/stream_log.csv | 139324 bytes | sha256=bea21fef24e38e845d8a6def2e33c17e5eb8eb1797d2a620b7b9d28d93bbadea
+results/phase8/stream_segment_starts.npy | 200 bytes | sha256=d6e9afe754dfa2baf428f79454b1d40ce0a82bb51e6162c2487f5d946ccd2489
+results/phase8/stream_source_order.npy | 12128 bytes | sha256=2b79f9d66c466eab56237296985666170badf9f5bbb0dd58226e706d4383b6e7
+results/phase8/visualizer.log | 9622 bytes | sha256=117471bc4f496743cb5e1058a3875caa603b8be2d59110a8ebc06ade0b145c76
+results/phase8/visualizer_ready.flag | 6 bytes | sha256=3dfa3fb239f56c778a1e9b33eb31328349edd155a95806dac4378904e88527e5
+results/phase8/visualizer_test.log | 0 bytes | sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855

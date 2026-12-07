@@ -1,0 +1,22 @@
+\begin{table}[H]
+\caption{Sustained local streaming replay latency, integrity, and numerical parity.}
+\label{tab:streaming_validation}
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrr}
+\toprule
+Measurement & N & P50 ($\mu$s) & P95 ($\mu$s) & P99 ($\mu$s) & P99.9 ($\mu$s) & Maximum ($\mu$s) & Deadline misses \\
+\midrule
+C++ model inference & 30,000 & 710.9 & 1010.8 & 1257.8 & 1984.0 & 5624.9 & -- \\
+UDP send-to-completion & 30,000 & 902.7 & 1262.9 & 1595.8 & 2884.5 & 6286.2 & 0 \\
+C++ vs Python reference parity & -- & -- & -- & -- & -- & 0.000 & not applicable \\
+Integrity / sequence & 30,000 & -- & -- & -- & -- & -- & 0; missing=0; dup=0 \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{1.5mm}
+\begin{minipage}{0.96\textwidth}\footnotesize The 30,000-cycle replay is a runtime stress test and may reuse held-out windows; repeated cycles are not independent model-validation samples. Localhost UDP does not establish implant or clinical readiness.\end{minipage}
+\end{table}

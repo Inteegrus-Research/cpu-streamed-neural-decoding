@@ -1,0 +1,17 @@
+{
+  "status": "COMPLETED_READ_ONLY_AUDIT",
+  "benchmark_csv": "<LOCAL_HOME>/Research/Real-time Causal Intracortical Neural Decoder/phase-3-4-models-outpus/phase3_4_benchmark_final/all_experiments.csv",
+  "benchmark_rows": 117,
+  "mean_velocity_csv_rows": 13,
+  "run_root": "<LOCAL_HOME>/Research/Real-time Causal Intracortical Neural Decoder/phase-3-4-models-outpus/phase3_4_benchmark_final/runs",
+  "mean_velocity_run_metric_records": 13,
+  "raw_prediction_pairs_audited": 13,
+  "both_axes_constant_prediction_pairs": 13,
+  "pairs_with_stored_zero_r_both_axes": 13,
+  "runs_missing_or_unreadable_prediction_arrays": [],
+  "audit_csv": "<LOCAL_HOME>/Research/Real-time Causal Intracortical Neural Decoder/realtime-neural-decoder/results/mean_velocity_diagnosis/mean_velocity_prediction_audit.csv",
+  "source_rows_csv": "<LOCAL_HOME>/Research/Real-time Causal Intracortical Neural Decoder/realtime-neural-decoder/results/mean_velocity_diagnosis/mean_velocity_source_rows.csv",
+  "metrics_csv": "<LOCAL_HOME>/Research/Real-time Causal Intracortical Neural Decoder/realtime-neural-decoder/results/mean_velocity_diagnosis/mean_velocity_metrics_from_csv.csv",
+  "interpretation": "CONFIRMED_FROM_SAVED_ARRAYS: constant predictions make Pearson r mathematically undefined; the current safe_r implementation maps this to 0.0, creating zero-height bars.",
+  "scientific_note": "Pearson r is undefined when the predictions have zero variance. For paper reporting, display this baseline as N/A for Pearson r, while retaining valid per-axis R2, RMSE and MAE recomputed from saved predictions."
+}
